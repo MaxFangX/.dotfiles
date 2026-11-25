@@ -24,6 +24,9 @@ rec {
 
   # Personal packages
   agent-browser = pkgs.callPackage ./pkgs/agent-browser {};
+  # Buzz (from benthecarman's fork) and the two ACP adapters only it uses.
+  # No host installs them, since max2022 runs the official Buzz, installed
+  # by hand, and `just update` skips them, but they still build.
   buzz = pkgs.callPackage ./pkgs/buzz {
     inherit claude-agent-acp codex-acp;
   };
@@ -47,7 +50,7 @@ rec {
 
   # home-manager configs
   homeConfigs = import ./home {
-    inherit hm pkgs sources agent-browser buzz claude-code codex
+    inherit hm pkgs sources agent-browser claude-code codex
       complain git-hunk goose jj jj-hunk-tool macctl maple-proxy mcp-cli
       paseo rsync tinfoil-proxy vgit-nvim wdk-cli;
   };

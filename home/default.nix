@@ -3,7 +3,6 @@
   pkgs,
   sources,
   agent-browser,
-  buzz,
   claude-code,
   codex,
   complain,
@@ -52,7 +51,6 @@ let
       inherit pkgs sources complain git-hunk jj jj-hunk-tool
         maple-proxy mcp-cli rsync vgit-nvim;
       agent-browser = stubUnsupported agent-browser;
-      buzz = stubUnsupported buzz;
       claude-code = stubUnsupported claude-code;
       codex = stubUnsupported codex;
       goose = stubUnsupported goose;
