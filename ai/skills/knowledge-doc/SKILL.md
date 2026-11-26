@@ -22,6 +22,24 @@ revise stale claims, add what's new, delete what's now wrong. If it's
 obviously from a different project, just replace it. Note the date of
 the current state.
 
+## What must outlast it
+
+This doc is a working file: `tmp/` stays on this machine and may be
+deleted at any time. When something in it must last, or people and
+agents elsewhere need it, it belongs somewhere else:
+
+- About a repo's code (a design, a runbook, how something works): where
+  that repo keeps its docs, by that repo's rules. In lexe-projects that
+  is the project's `doc/`, committed with the code. In the lexe monorepo
+  it stays in `tmp/`: propose it to me, and never commit it or open a PR
+  for it unasked.
+- About Lexe's business (strategy, research, pricing, metrics,
+  marketing): the CRM's Docs, or the company it is about in the CRM (the
+  `lexe-crm` skill).
+
+Tell me when you find such material, and move it only where these rules
+let you.
+
 ## What goes in it
 
 Write for a competent agent who has never seen this session, so don't
