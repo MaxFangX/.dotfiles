@@ -21,6 +21,13 @@ let
     .${stdenv.hostPlatform.system};
   platformManifestEntry =
     manifest.platforms.${platformKey};
+
+  # Passed as `--settings`, which overlays settings.json for the
+  # session. Run the TUI inline: the alternate screen breaks terminal
+  # scrollback.
+  settings = {
+    altScreenMode = "never";
+  };
 in
 stdenv.mkDerivation {
   pname = "antigravity-cli";
@@ -47,9 +54,7 @@ stdenv.mkDerivation {
   #   Upstream honors only `true` here, not `1`.
   # - Use nixpkgs `rg`, not the embedded one that agy would extract
   #   into ~/.cache and exec from there.
-  # - Run the TUI inline: the alternate screen breaks terminal
-  #   scrollback. `--settings` overlays settings.json for the session,
-  #   and a user-supplied `--settings` replaces this one wholesale.
+  # - A user-supplied `--settings` replaces ours wholesale.
   installPhase = ''
     runHook preInstall
 
@@ -60,7 +65,7 @@ stdenv.mkDerivation {
       --set ANTIGRAVITY_DISABLE_EMBEDDED_RIPGREP true \
       --prefix PATH : ${lib.makeBinPath [ ripgrep ]} \
       --add-flag --settings \
-      --add-flag '{"altScreenMode":"never"}'
+      --add-flag ${lib.escapeShellArg (builtins.toJSON settings)}
 
     runHook postInstall
   '';
@@ -68,7 +73,10 @@ stdenv.mkDerivation {
   doInstallCheck = true;
   nativeInstallCheckInputs = [ versionCheckHook ];
 
-  passthru.updateScript = ./update.sh;
+  passthru = {
+    inherit settings;
+    updateScript = ./update.sh;
+  };
 
   meta = {
     description = "Google Antigravity terminal agent CLI";

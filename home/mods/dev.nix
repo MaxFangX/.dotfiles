@@ -2,6 +2,7 @@
 # Not suitable for security-critical machines.
 {
   config,
+  lib,
   pkgs,
   antigravity-cli,
   claude-code,
@@ -10,16 +11,39 @@
   ...
 }:
 let
-  # goose takes its OpenRouter key from the environment, which shells
-  # don't carry, so it reads that one key itself.
+  # Shell that exports secret `name` from ~/env/sensitive.sh unless the
+  # environment has it. Shells don't carry API keys, so each wrapper
+  # below reads the one key its tool needs.
+  exportSecret = name: ''
+    ${import ./secret.nix { inherit config; }}
+    if [ -z "''${${name}:-}" ]; then
+      key=$(secret ${name})
+      [ -z "$key" ] || export ${name}="$key"
+    fi
+  '';
+
+  # agy runs on the Gemini API when there is a key for it, and on its
+  # default backend, behind a Google sign-in, when there is none. This
+  # `--settings` replaces the package's own, so it carries those too,
+  # and one given on the command line replaces both.
+  agySettings = builtins.toJSON (
+    (antigravity-cli.settings or { }) // { modelProvider = "gemini"; }
+  );
+  agyWithKey = pkgs.writeShellApplication {
+    name = "agy";
+    text = ''
+      ${exportSecret "GEMINI_API_KEY"}
+      if [ -n "''${GEMINI_API_KEY:-}" ]; then
+        set -- --settings ${lib.escapeShellArg agySettings} "$@"
+      fi
+      exec ${antigravity-cli}/bin/agy "$@"
+    '';
+  };
+
   gooseWithKey = pkgs.writeShellApplication {
     name = "goose";
     text = ''
-      ${import ./secret.nix { inherit config; }}
-      if [ -z "''${OPENROUTER_API_KEY:-}" ]; then
-        key=$(secret OPENROUTER_API_KEY)
-        [ -z "$key" ] || export OPENROUTER_API_KEY="$key"
-      fi
+      ${exportSecret "OPENROUTER_API_KEY"}
       exec ${goose}/bin/goose "$@"
     '';
   };
@@ -33,7 +57,7 @@ in
   ];
 
   home.packages = [
-    antigravity-cli # Google Antigravity agent, `agy`
+    agyWithKey # Google Antigravity agent (see pkgs/antigravity-cli)
     claude-code
     rsync # Platform-aware wrapper (see pkgs/rsync.nix)
     pkgs.bat # Cat with syntax highlighting
