@@ -3,6 +3,7 @@
 {
   config,
   pkgs,
+  antigravity-cli,
   claude-code,
   goose,
   rsync,
@@ -32,6 +33,7 @@ in
   ];
 
   home.packages = [
+    antigravity-cli # Google Antigravity agent, `agy`
     claude-code
     rsync # Platform-aware wrapper (see pkgs/rsync.nix)
     pkgs.bat # Cat with syntax highlighting

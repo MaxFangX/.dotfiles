@@ -24,6 +24,7 @@ rec {
 
   # Personal packages
   agent-browser = pkgs.callPackage ./pkgs/agent-browser {};
+  antigravity-cli = pkgs.callPackage ./pkgs/antigravity-cli {};
   # Buzz (from benthecarman's fork) and the two ACP adapters only it uses.
   # No host installs them, since max2022 runs the official Buzz, installed
   # by hand, and `just update` skips them, but they still build.
@@ -50,8 +51,8 @@ rec {
 
   # home-manager configs
   homeConfigs = import ./home {
-    inherit hm pkgs sources agent-browser claude-code codex
-      complain git-hunk goose jj jj-hunk-tool macctl maple-proxy mcp-cli
-      paseo rsync tinfoil-proxy vgit-nvim wdk-cli;
+    inherit hm pkgs sources agent-browser antigravity-cli claude-code
+      codex complain git-hunk goose jj jj-hunk-tool macctl maple-proxy
+      mcp-cli paseo rsync tinfoil-proxy vgit-nvim wdk-cli;
   };
 }

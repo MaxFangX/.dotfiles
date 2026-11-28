@@ -14,8 +14,9 @@ let
     lib.isDerivation pkg
     && pkg ? updateScript
   ) {
-    inherit (dotfiles) agent-browser claude-code codex git-hunk goose jj
-      jj-hunk-tool maple-proxy paseo tinfoil-proxy vgit-nvim wdk-cli;
+    inherit (dotfiles) agent-browser antigravity-cli claude-code codex
+      git-hunk goose jj jj-hunk-tool maple-proxy paseo tinfoil-proxy
+      vgit-nvim wdk-cli;
   };
 
   packages =
