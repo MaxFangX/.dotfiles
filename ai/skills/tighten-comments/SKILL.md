@@ -471,11 +471,14 @@ With a one-word analogy:
 // Every tx confirmed below the cursor must already be handled.
 ```
 
-**Spell out elided words.** When a clause drops a word that the reader must
-copy in from an earlier clause, write the word out. This covers an auxiliary
-without its main verb ("once they are", "retry if it does"), a stand-in like
-"do so", and a possessive without its noun ("its `lsp_payment` row's" for
-"the status of its `lsp_payment` row").
+**Spell out elided phrases and stand-ins.** When the reader must fetch words
+from elsewhere to complete a clause, write those words out. This covers an
+auxiliary without its main verb ("once they are", "retry if it does", "unless
+`budget_limit` is"), a possessive without its noun ("its `lsp_payment` row's"
+for "the status of its `lsp_payment` row"), a preposition left at the end of
+a clause ("which the user can change the limit of"), and a stand-in for a
+phrase ("do so", "that way", "the same", "this one"). The spelled-out clause
+is longer, and this rule still wins over brevity.
 
 **Old comment**:
 ```
@@ -487,6 +490,20 @@ implemented. Accrued shares will be paid out once they are.
 Partner fees are already tracked for every payment, but payouts are not yet
 implemented. Accrued shares will be paid out once payouts go live.
 ```
+
+Here the reader must ask "the limit of what?":
+
+**Old text** (a docs page):
+```
+Your app can also request a budget, which the user can change the limit of.
+```
+**Suggested**:
+```
+Your app can also request a budget, and the user can change the budget's limit.
+```
+
+A pronoun may stay when its noun is in the same sentence or the sentence
+before it, and no other noun there fits. Otherwise repeat the noun.
 
 ### References
 
