@@ -42,20 +42,41 @@ Rule of thumb: if the mistake Opus would likely make is one you would catch
 reading the diff, delegate. If it would hide in the design, design it
 yourself, then delegate the fill-in with the design fixed in the brief.
 
-## Worker context
+## Inference costs and context
 
-Keep inference costs in mind. A worker re-reads its whole context on every call,
-so its calls cost more the larger its context is. Thus, before giving a worker a
-task that is not a follow-up to its last one, compact it. The
-**paseo-orchestrate** skill has the command for a Paseo worker.
+Every turn re-reads the session's full context, so turn count and context size
+drive spend.
 
-Batch what you send a worker: each message starts a turn over its whole
-context, so send one complete follow-up, not a trickle. Ask for short
-reports, the `DONE:` line and what you need to review, since each of your
-own calls re-reads everything a worker sent you. Sweep many files from an
-Explore subagent, not from your own context: a call from a 300K context
-costs ten times one from a fresh 30K one, and only the conclusion comes
-back.
+- **Keep your own context lean.** You (Fable) are the most expensive session
+  in the tree. Delegate builds, test runs, file sweeps (to an Explore subagent
+  or worker), and screenshot checks rather than running them from a 250K+
+  context. Have workers write full reports to a file and return only the path
+  plus a `DONE:` line so notifications do not truncate and you do not re-read
+  long reports on every turn. Self-compact between landing batches (the
+  **paseo-orchestrate** skill has the command).
+- **Worker lifecycle.** Spawn a fresh worker for an unrelated task, or
+  compact an idle worker before reusing it (see **paseo-orchestrate**).
+  Batch follow-ups into one complete message rather than a trickle.
+- **Standing efficiency rules in worker briefs.** Include these in every
+  worker brief or shared `RULES.md` (otherwise Opus workers spend a third of
+  their context on serial single-command turns):
+  - **Batch reads and searches.** Issue independent reads and searches as
+    parallel tool calls in one turn. Read a whole file or relevant section
+    once with `Read`, and search with `Grep`, instead of chaining single-line
+    `sed -n` or `grep -n` shell commands.
+  - **Wait in one command.** Wait for builds, test suites, build locks, and
+    dev servers inside a single command (or one background command whose exit
+    wakes the worker). Never spend turns on `sleep` loops, lock-acquire
+    retries, or `tail` polls.
+  - **Script browser checks.** Combine setup, navigation, waits, and captures
+    into one script rather than taking one screenshot per turn. Measure sizes,
+    positions, and colors with DOM evaluation (`eval`); open (`Read`) only the
+    screenshots that genuinely need visual judgment.
+  - **Keep a notes file.** Record reusable commands, ports, and recipes in a
+    short per-workspace notes file, and read it before searching transcripts
+    (`~/.claude/projects/.../*.jsonl`). A transcript line holds a whole
+    message, often a megabyte, so search one session's file and print only
+    the match and a little around it.
 
 ## Finishing
 
