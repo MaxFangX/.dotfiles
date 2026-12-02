@@ -65,7 +65,7 @@ context intact. Read the **paseo** skill for the tool reference.
    your own turn with a worker outstanding and no waker armed; say in
    your status message what is armed and when it fires. Don't busy-poll.
 
-## Compacting a worker
+## Compacting workers and yourself
 
 The **orchestrate** skill says when to compact a worker. The command:
 
@@ -77,6 +77,22 @@ It interrupts a running turn, so run it only on an idle worker. It returns
 when the compaction is done. A prompt sent in an agent's name arrives as
 text, not as a command, so the CLI sends this one with `PASEO_AGENT_ID`
 unset.
+
+Paseo has no native self-compact tool, and sending `/compact` to yourself
+synchronously interrupts your active turn. To self-compact between batches,
+write your current state to disk first, then, as the last command of your
+turn, run `self-compact.sh` from this skill's directory with what the summary
+must keep:
+
+```sh
+<skill dir>/self-compact.sh "Keep active worker ids and the state file path."
+```
+
+It returns at once, and sends you `/compact` with that text once Paseo shows
+you idle. It gives up if your turn runs on for 30 minutes.
+
+When a `/compact` turn ends, Paseo does not mark the agent unread and does
+not notify the agent's parent.
 
 ## The shared repo while workers run
 
