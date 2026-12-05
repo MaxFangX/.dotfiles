@@ -443,6 +443,20 @@ simplest words that say the thing: not "renewers" but the tasks that renew,
 not "tick-granular" but only checked once per tick, not "dispatch" but send,
 not "intervening" but in between.
 
+**Don't let a comma stand in for a verb.** AI writing often writes a sentence
+as a noun phrase, a comma, and a modifier, with no verb. Write the verb. A
+modifier after a comma is fine in a sentence that has its verb, as in "Returns
+the payments, sorted by creation time."
+
+**Old text**:
+```
+Four examples, in order.
+```
+**Suggested**:
+```
+The four examples below are in order.
+```
+
 **Say the thing directly, not through an analogy.** An analogy asks the reader
 to understand a second thing and then map it onto the subject, so it costs more
 than a direct statement. A single word can be an analogy, often one that
