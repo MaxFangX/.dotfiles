@@ -13,13 +13,14 @@ set -euo pipefail
 #
 # ## Args
 #
-# section = nix | build | caches | builder | rust | ios
+# section = nix | build | caches | builder | rust | ios | transcripts
 # days    = Age threshold overriding the section default: entries untouched
 #           for longer than this are deleted. Section defaults:
-#             nix    30  Home Manager / profile generations
-#             build   0  Cargo, npm, Flutter build output dirs
-#             rust    7  rustup toolchains (per binary atime)
-#             ios    30  Xcode iOS DeviceSupport entries
+#             nix          30  Home Manager / profile generations
+#             build         0  Cargo, npm, Flutter build output dirs
+#             rust          7  rustup toolchains (per binary atime)
+#             ios          30  Xcode iOS DeviceSupport entries
+#             transcripts   3  Originals kept by strip-transcript.py
 #           `caches` and `builder` take no threshold.
 # keep    = `nix` only: the newest generations kept in each profile
 #           regardless of age (default 3). On a machine that rebuilds many
@@ -194,6 +195,19 @@ clean_ios() {
   )
 }
 
+# Delete the transcript originals that strip-transcript.py kept, one dir per
+# run, once older than `days`
+clean_transcripts() {
+  local days="${1:-3}"
+  echo "==> Transcript originals (kept over $days days)"
+  while IFS= read -r -d '' dir; do
+    remove "$dir"
+  done < <(
+    find "$HOME/.claude/transcript-originals" -mindepth 1 -maxdepth 1 \
+      -mmin "+$((days * 1440))" -print0 2>/dev/null
+  )
+}
+
 avail_before=$(df -k "$HOME" | awk 'NR == 2 { print $4 }')
 
 case "$section" in
@@ -203,6 +217,7 @@ case "$section" in
   builder) clean_builder ;;
   rust) clean_rust "$days" ;;
   ios) clean_ios "$days" ;;
+  transcripts) clean_transcripts "$days" ;;
   *)
     echo >&2 "error: unknown section '$section'"
     exit 1
