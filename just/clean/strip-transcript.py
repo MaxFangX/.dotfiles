@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Strips Claude Code's API request copies from session transcripts.
+"""Strips Claude Code's copies of its API requests from session transcripts.
 
 Claude Code writes each piece of an API request into the session's
-transcript as an `api-request-blob` line, a replay record, and writes the
-whole context again after every compaction. In a long session these lines
-are nearly all of the file. A session resumes without them, and Claude Code
-then writes copies of its current context again.
+transcript as an `api-request-blob` line, and writes the whole context
+again after every compaction. In a long session these lines are nearly all
+of the file. A session still resumes once they are removed, and Claude Code
+then writes its current context again.
 
 Usage: strip-transcript.py <session id or transcript path>...
 
-Skips a session that a running Claude process resumed (one started with
-`--continue` can't be detected), and one whose transcript changes during
-the strip. Each original is kept, as a hard link, under
+Skips a session if a running Claude process was started with its id, or if
+its transcript changes during the strip. A process started with `--continue`
+names no session, so it is not detected. Each original is kept under
 ~/.claude/transcript-originals/<time>/, which `just clean transcripts`
 deletes after 3 days.
 """
@@ -26,8 +26,8 @@ import time
 from pathlib import Path
 
 BLOB_TYPE = b"api-request-blob"
-# Claude Code writes `type` first; the JSON fallback in `is_blob` covers a
-# change of key order
+# Claude Code writes `type` as a line's first key. `is_blob` parses the
+# line in case the key order changes.
 BLOB_PREFIX = b'{"type":"' + BLOB_TYPE + b'"'
 CLAUDE_DIR = Path.home() / ".claude"
 ORIGINALS = CLAUDE_DIR / "transcript-originals"

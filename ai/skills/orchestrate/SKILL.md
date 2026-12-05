@@ -57,9 +57,9 @@ drive spend.
 - **Worker lifecycle.** Spawn a fresh worker for an unrelated task, or
   compact an idle worker before reusing it (see **paseo-orchestrate**).
   Batch follow-ups into one complete message rather than a trickle.
-- **Standing efficiency rules in worker briefs.** Include these in every
-  worker brief or shared `RULES.md` (otherwise Opus workers spend a third of
-  their context on serial single-command turns):
+- **Standing efficiency rules in worker briefs.** Without these rules, Opus
+  workers spend a third of their context on turns that run one command each.
+  Include them in every worker brief or shared `RULES.md`:
   - **Batch reads and searches.** Issue independent reads and searches as
     parallel tool calls in one turn. Read a whole file or relevant section
     once with `Read`, and search with `Grep`, instead of chaining single-line
@@ -70,8 +70,8 @@ drive spend.
     retries, or `tail` polls.
   - **Script browser checks.** Combine setup, navigation, waits, and captures
     into one script rather than taking one screenshot per turn. Measure sizes,
-    positions, and colors with DOM evaluation (`eval`); open (`Read`) only the
-    screenshots that genuinely need visual judgment.
+    positions, and colors with DOM evaluation (`eval`), and open (`Read`)
+    only the screenshots that need visual judgment.
   - **Keep a notes file.** Record reusable commands, ports, and recipes in a
     short per-workspace notes file, and read it before searching transcripts
     (`~/.claude/projects/.../*.jsonl`). A transcript line holds a whole

@@ -1,16 +1,16 @@
 # macOS: a root LaunchDaemon that restarts fseventsd when it leaks (see
 # fseventsd-watchdog.sh). Home Manager can't write /Library/LaunchDaemons,
-# so `fseventsd-watchdog-install` copies the daemon there with sudo, and
-# activation warns while the installed copy differs from this one.
+# so `fseventsd-watchdog-install` copies the plist there with sudo, and
+# activation warns while the installed plist is missing or out of date.
 { lib, pkgs, ... }:
 let
   label = "ng.maxfa.fseventsd-watchdog";
   dest = "/Library/LaunchDaemons/${label}.plist";
   log = "/var/log/fseventsd-watchdog.log";
 
-  # The script sits inline in the plist, which is root's to change: a
-  # separate file would also need a root-owned home, and one in the Nix
-  # store could be garbage-collected.
+  # The installed plist is root-owned. A separate script file would need
+  # a root-owned location too, and a script in the Nix store could be
+  # garbage-collected, so the script sits inline in the plist.
   plist = pkgs.writeText "${label}.plist" (
     lib.generators.toPlist { escape = true; } {
       Label = label;

@@ -1,7 +1,7 @@
 # Free disk space by deleting data that is regenerated on demand. Each recipe
 # has its own age threshold (see the script header), chosen so that `just
 # clean` with no args is always safe; `days` overrides it (0 = hard clean).
-# `strip-transcript` is not part of `all`: it rewrites the transcripts named.
+# `strip-transcript` rewrites the transcripts it is given, so `all` skips it.
 
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
@@ -34,7 +34,7 @@ rust days="":
 ios days="":
     @{{ source_directory() }}/clean.sh ios {{ days }}
 
-# Delete transcript originals kept by `strip-transcript` > `days` (default 3)
+# Delete `strip-transcript`'s originals older than `days` (default 3)
 transcripts days="":
     @{{ source_directory() }}/clean.sh transcripts {{ days }}
 

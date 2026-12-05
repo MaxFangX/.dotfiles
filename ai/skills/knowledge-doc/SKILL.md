@@ -24,14 +24,14 @@ the current state.
 
 ## What must outlast it
 
-This doc is a working file: `tmp/` stays on this machine and may be
-deleted at any time. When something in it must last, or people and
-agents elsewhere need it, it belongs somewhere else:
+`tmp/` stays on this machine and may be deleted at any time, so this doc
+is a working file. When something in it must last, or people and agents
+elsewhere need it, it belongs somewhere else:
 
 - About a repo's code (a design, a runbook, how something works): where
   that repo keeps its docs, by that repo's rules. In lexe-projects that
   is the project's `doc/`, committed with the code. In the lexe monorepo
-  it stays in `tmp/`: propose it to me, and never commit it or open a PR
+  it stays in `tmp/`. Propose it to me, and never commit it or open a PR
   for it unasked.
 - About Lexe's business (strategy, research, pricing, metrics,
   marketing): the CRM's Docs, or the company it is about in the CRM (the

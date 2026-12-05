@@ -195,8 +195,8 @@ clean_ios() {
   )
 }
 
-# Delete the transcript originals that strip-transcript.py kept, one dir per
-# run, once older than `days`
+# Delete each dir of transcript originals that strip-transcript.py made
+# more than `days` ago
 clean_transcripts() {
   local days="${1:-3}"
   echo "==> Transcript originals (kept over $days days)"

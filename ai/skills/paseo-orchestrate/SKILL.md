@@ -89,7 +89,7 @@ must keep:
 ```
 
 It returns at once, and sends you `/compact` with that text once Paseo shows
-you idle. It gives up if your turn runs on for 30 minutes.
+you idle. It gives up if your turn has not ended after 30 minutes.
 
 When a `/compact` turn ends, Paseo does not mark the agent unread and does
 not notify the agent's parent.

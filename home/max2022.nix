@@ -35,12 +35,12 @@
     ShowNewOutputIndicator = false;
   };
 
-  # Takes ⌘P off Print, leaving no shortcut at all: an App Shortcut whose
-  # key is NUL, which `defaults write` makes of '\0', binds a menu item to
-  # nothing. It covers "Print…" in every app (some write the ellipsis as
-  # three dots) and iTerm2's ⌘P, Shell > Print > Screen. An app picks it
-  # up when it next launches. targets.darwin.defaults can't write a NUL,
-  # and -dict-add keeps the App Shortcuts set in System Settings.
+  # ⌘P prints in most apps, through a menu item titled "Print…" or
+  # "Print...", and in iTerm2 through Shell > Print > Screen. An App
+  # Shortcut whose key is NUL leaves its menu item with no shortcut, and
+  # `defaults write` turns '\0' into a NUL. targets.darwin.defaults can't
+  # write a NUL, so an activation script writes the shortcuts. An app
+  # reads them when it launches.
   home.activation.unbindPrint = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     run /usr/bin/defaults write -g NSUserKeyEquivalents \
       -dict-add "Print…" '\0' "Print..." '\0'

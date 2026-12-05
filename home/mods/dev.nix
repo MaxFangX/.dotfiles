@@ -11,9 +11,9 @@
   ...
 }:
 let
-  # Shell that exports secret `name` from ~/env/sensitive.sh unless the
-  # environment has it. Shells don't carry API keys, so each wrapper
-  # below reads the one key its tool needs.
+  # Shell code that exports the secret `name` from ~/env/sensitive.sh,
+  # unless the environment has it. Shells don't carry API keys, so each
+  # wrapper below reads the one key its tool needs.
   exportSecret = name: ''
     ${import ./secret.nix { inherit config; }}
     if [ -z "''${${name}:-}" ]; then
@@ -22,10 +22,10 @@ let
     fi
   '';
 
-  # agy runs on the Gemini API when there is a key for it, and on its
-  # default backend, behind a Google sign-in, when there is none. This
-  # `--settings` replaces the package's own, so it carries those too,
-  # and one given on the command line replaces both.
+  # agy uses the Gemini API when there is a Gemini key. Otherwise it uses
+  # its default backend, which needs a Google sign-in. This `--settings`
+  # replaces the package's `--settings`, so it includes the package's
+  # settings. A `--settings` given on the command line replaces both.
   agySettings = builtins.toJSON (
     (antigravity-cli.settings or { }) // { modelProvider = "gemini"; }
   );

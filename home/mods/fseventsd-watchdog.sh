@@ -4,7 +4,7 @@
 # as agents' builds. launchd starts it again at once.
 #
 # Runs as root every 10 minutes (see fseventsd-watchdog.nix), with
-# launchd's PATH, so these are Apple's tools, not GNU's.
+# launchd's PATH, so the tools below are Apple's, not GNU's.
 set -eu
 limit_mb=2048
 
@@ -20,8 +20,8 @@ fi
 mb=$((bytes / 1048576))
 [ "$mb" -ge "$limit_mb" ] || exit 0
 
-# At most once an hour: skip while fseventsd's elapsed time, [[dd-]hh:]mm:ss,
-# has no hours
+# Restart at most once an hour. `ps` prints the elapsed time as
+# [[dd-]hh:]mm:ss, so skip while it has no hours field.
 case $(ps -o etime= -p "$pid") in
   *-* | *:*:*) ;;
   *) exit 0 ;;

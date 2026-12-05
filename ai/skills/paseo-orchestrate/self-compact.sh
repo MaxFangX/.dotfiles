@@ -1,7 +1,8 @@
 #!/bin/sh
-# Compacts the calling Paseo agent once its turn ends. Returns at once; in the
-# background, waits until Paseo shows the agent idle on two checks 4 seconds
-# apart, then sends it `/compact <what to keep>`. Gives up after 30 minutes.
+# Compacts the calling Paseo agent once its turn ends. Returns at once. In
+# the background, it waits until Paseo shows the agent idle on two checks 4
+# seconds apart, then sends the agent `/compact <what to keep>`. It gives up
+# after 30 minutes.
 #
 # Usage: self-compact.sh [what the summary must keep]
 set -eu
@@ -13,7 +14,7 @@ if [ "${1:-}" != --wait ]; then
 fi
 me=$2
 keep=$3
-# A command sent in an agent's name arrives as text
+# A `/compact` sent in an agent's name arrives as text, not as a command
 unset PASEO_AGENT_ID
 
 deadline=$(($(date +%s) + 1800))

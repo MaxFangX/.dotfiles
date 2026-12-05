@@ -22,10 +22,10 @@ let
   platformManifestEntry =
     manifest.platforms.${platformKey};
 
-  # Passed as `--settings`, which overlays settings.json for the
-  # session. Run the TUI inline: the alternate screen breaks terminal
-  # scrollback.
+  # Passed as `--settings`, which overlays settings.json for the session.
   settings = {
+    # The alternate screen breaks terminal scrollback, so run the TUI
+    # inline.
     altScreenMode = "never";
   };
 in
@@ -52,9 +52,9 @@ stdenv.mkDerivation {
 
   # - Nix manages updates, so the background self-updater is off.
   #   Upstream honors only `true` here, not `1`.
-  # - Use nixpkgs `rg`, not the embedded one that agy would extract
+  # - Use nixpkgs `rg`, not the embedded `rg`, which agy would extract
   #   into ~/.cache and exec from there.
-  # - A user-supplied `--settings` replaces ours wholesale.
+  # - A user-supplied `--settings` replaces these settings entirely.
   installPhase = ''
     runHook preInstall
 

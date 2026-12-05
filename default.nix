@@ -25,9 +25,8 @@ rec {
   # Personal packages
   agent-browser = pkgs.callPackage ./pkgs/agent-browser {};
   antigravity-cli = pkgs.callPackage ./pkgs/antigravity-cli {};
-  # Buzz (from benthecarman's fork) and the two ACP adapters only it uses.
-  # No host installs them, since max2022 runs the official Buzz, installed
-  # by hand, and `just update` skips them, but they still build.
+  # No host installs Buzz, and only Buzz uses `claude-agent-acp` and
+  # `codex-acp`, so all three are unused. `just update` skips them.
   buzz = pkgs.callPackage ./pkgs/buzz {
     inherit claude-agent-acp codex-acp;
   };
