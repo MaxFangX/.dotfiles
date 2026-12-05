@@ -25,6 +25,10 @@ git clone git@github.com:MaxFangX/.dotfiles.git ~/.dotfiles
 
 After first run, `hms` is in PATH. To upgrade Nix later: `just nix-upgrade`
 
+`hms` can't write outside your home. When it warns that a system file is
+missing or stale, such as max2022's fseventsd watchdog, run the command it
+names, which uses sudo.
+
 4. Configure Determinate Nix (disables auto-GC, which otherwise deletes open
    `nix develop` shell envs every 2 hours; GC manually with `just clean`):
 
