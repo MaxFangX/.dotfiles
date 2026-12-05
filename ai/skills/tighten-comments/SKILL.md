@@ -431,17 +431,17 @@ flow as a full clause, or drop it.
 
 ### Use plain language
 
-**Use only standardized terminology, simpler terms preferred.** The point of
-technical writing is to explain without ambiguity. A term is standardized when
+**Use only standard terminology, simpler terms preferred.** The point of
+technical writing is to explain without ambiguity. A term is standard when
 everyone who reads it arrives at the same precise meaning, ideally even without
-context. We see common words in context all the time, so they are standardized
-by frequency of use; rarer terms of art like "CSPRNG" are standardized by
-industry definition. A made-up term like "tick-granular" is neither, so each
-reader must guess its meaning from the surrounding context, and different
-readers may guess differently. Thus, use standardized terms. In practice these
-are usually the simplest words that say the thing: not "renewers" but the tasks
-that renew, not "tick-granular" but only checked once per tick, not "dispatch"
-but send, not "intervening" but in between.
+context. We see common words in context all the time, so they are standard by
+convention; rarer terms of art like "CSPRNG" are standard by industry
+definition. A made-up term like "tick-granular" is neither, so each reader
+must guess its meaning from the surrounding context, and different readers may
+guess differently. Thus, use standard terms. In practice these are usually the
+simplest words that say the thing: not "renewers" but the tasks that renew,
+not "tick-granular" but only checked once per tick, not "dispatch" but send,
+not "intervening" but in between.
 
 **Say the thing directly, not through an analogy.** An analogy asks the reader
 to understand a second thing and then map it onto the subject, so it costs more
