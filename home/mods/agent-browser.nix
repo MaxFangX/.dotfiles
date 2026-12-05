@@ -7,7 +7,9 @@
 # working with the screen locked. Chromium refuses remote debugging on
 # its default data dir, so it gets its own, which also keeps the main
 # profile out. Every agent shares its cookies, so the human can sign in
-# once for all of them.
+# once for all of them. Driving its window takes the human's keyboard
+# focus, so `agent-browser-headless` gives a session a headless Brave of
+# its own, for pages that need no login.
 #
 # Headless: for hosts without a display. There is no launcher or CDP
 # port. Instead, each agent launches its own private headless Chromium,
@@ -59,6 +61,14 @@ let
       exit 1
     }
   '';
+  # Naming a config keeps out the global one, whose `cdp` attaches to the
+  # shared browser. With no `cdp`, the CLI launches this browser itself,
+  # headless and with an empty profile.
+  headlessConfig = pkgs.writeText "agent-browser-headless.json"
+    (builtins.toJSON { executablePath = brave; });
+  headlessCli = pkgs.writeShellScriptBin "agent-browser-headless" ''
+    exec ${ab} --config ${headlessConfig} "$@"
+  '';
   chromium =
     "${pkgs.playwright-driver.components.chromium}/chrome-linux/chrome";
   ab = lib.getExe agent-browser;
@@ -100,7 +110,7 @@ in
 
   config = {
     home.packages = [ agent-browser ]
-      ++ lib.optional (!cfg.headless) launcher;
+      ++ lib.optionals (!cfg.headless) [ launcher headlessCli ];
 
     home.file = {
       ".claude/skills/agent-browser".source = ../../ai/skills/agent-browser;

@@ -3,10 +3,11 @@ name: agent-browser
 description: >-
   Drive the agent browser for web research, signups, checkout walkthroughs,
   and testing web apps. On headed hosts it is a shared Brave instance on a
-  local CDP port that works with the screen locked; on headless hosts each
-  agent gets a private headless Chromium. Use when a task needs a real
-  browser. A session's main agent uses the `agent-browser` MCP server, and
-  subagents use the `agent-browser` CLI with their own named session.
+  local CDP port that works with the screen locked, or a private headless
+  Brave for pages that need no login; on headless hosts each agent gets a
+  private headless Chromium. Use when a task needs a real browser. A
+  session's main agent uses the `agent-browser` MCP server, and subagents
+  use the `agent-browser` CLI with their own named session.
 ---
 
 # Agent browser
@@ -17,11 +18,11 @@ it keeps running while the machine is locked (not asleep). All agents and
 the human share its cookies, so a login made in any tab is available in
 every tab.
 
-Run `agent-brave` before you start. It is idempotent and returns once the
-port answers, launching the browser if needed; a window appearing on the
-human's screen is fine. If it fails, say so and hand it to the human. If
-it warns that the running browser is out of date, tell the human rather
-than restarting it yourself, which would cut off every other agent.
+Run `agent-brave` before you use this browser. It is idempotent and returns
+once the port answers, launching the browser if needed; a window appearing
+on the human's screen is fine. If it fails, say so and hand it to the
+human. If it warns that the running browser is out of date, tell the human
+rather than restarting it yourself, which would cut off every other agent.
 
 On a headless host (a remote dev box, no display), there is no `agent-brave`
 and no shared browser. Instead, both interfaces below launch a private
@@ -30,6 +31,26 @@ own localhost, and basic access to other sites such as docs, but falls
 short of most authentication: nothing is shared, so nobody can sign in for
 you. Thus a login wall ends the task with a report, and anything that
 needs the human's accounts is done from a headed host instead.
+
+## Shared or private
+
+Driving the shared browser moves the human's keyboard focus to its window
+while they type in another app. So on a headed host, use the shared browser
+only when the page needs one of its logins, or when the human must see the
+tab or act in it. For every other page, such as a local dev server, a fake
+server, or public docs, use a private headless browser:
+
+```sh
+agent-browser-headless --session <name> open http://localhost:3000
+```
+
+`agent-browser-headless` is the CLI below with a different browser, so it
+takes the same commands and flags. It launches a headless Brave for the
+session, with no window and an empty profile. Nothing is signed in there, so
+a page that asks for a login belongs in the shared browser. Run every call
+of the session through it, and finish with `close`, which quits the
+session's browser. The MCP server always drives the shared browser, so the
+main agent uses `agent-browser-headless` for these pages too.
 
 ## Two interfaces
 
@@ -58,7 +79,8 @@ agent-browser --session <name> tab close && agent-browser --session <name> close
 
 `agent-browser skills get core` prints the version-matched usage guide,
 and `--full` adds the command reference. Read it the first time you use
-the CLI in a session. `close` only disconnects the session, never the browser.
+the CLI in a session. In the shared browser, `close` only disconnects the
+session and never quits the browser.
 
 ## Rules
 
