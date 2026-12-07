@@ -43,9 +43,11 @@ let
     }
   ]) sharedSkillNames);
 
-  # Third-party skill, pinned with npins rather than vendored.
+  # Third-party skills, pinned with npins rather than vendored.
   securityAuditSkill =
     "${sources.security-audit-skill}/skills/security-audit";
+  socraticTutorSkill =
+    "${sources.janestreet-agent-skills}/socratic-tutor";
 in
 {
   imports = [
@@ -159,6 +161,8 @@ in
       "${git-hunk}/share/git-hunk/SKILL.md";
     ".claude/skills/security-audit".source = securityAuditSkill;
     ".codex/skills/security-audit".source = securityAuditSkill;
+    ".claude/skills/socratic-tutor".source = socraticTutorSkill;
+    ".codex/skills/socratic-tutor".source = socraticTutorSkill;
     # TODO(max): Let Claude Code manage settings.json itself for now, since
     # the home-manager symlink into /nix/store is read-only, which breaks
     # `/effort` and other commands that write to settings.json. Nix-set
