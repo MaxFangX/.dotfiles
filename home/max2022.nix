@@ -12,6 +12,7 @@
     ./mods/claude-mcp.nix # MCP sync; servers live in ~/max2022
     ./mods/dev-lexe.nix
     ./mods/fseventsd-watchdog.nix # Restarts fseventsd when it leaks
+    ./mods/lexe-cloud.nix # lexe.cloud's CLI and its browser skill
     ./mods/zen.nix # Zen Browser prefs (user.js)
   ];
 
