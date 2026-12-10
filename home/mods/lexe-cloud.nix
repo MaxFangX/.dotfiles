@@ -14,7 +14,7 @@ let
   repo = sources.lexe-projects-public;
   lexe-cloud =
     pkgs.callPackage "${repo}/lexe-cloud/nix/pkgs/lexe-cloud-client" { };
-  skill = "${repo}/skills/lexe-cloud-browser";
+  skill = "${repo}/skills/lexe-browser";
 
   # Only staging runs desktops today.
   env = "staging";
@@ -32,8 +32,8 @@ in
   home.packages = [ lexe-cloud ];
 
   home.file = {
-    ".claude/skills/lexe-cloud-browser".source = skill;
-    ".codex/skills/lexe-cloud-browser".source = skill;
+    ".claude/skills/lexe-browser".source = skill;
+    ".codex/skills/lexe-browser".source = skill;
     # At a path that stays the same when the pin moves, for the shells
     # that started before it did.
     "${dir}/log-policy.json".source =
