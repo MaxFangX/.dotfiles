@@ -48,9 +48,9 @@
       },
       "branch": "master",
       "submodules": false,
-      "revision": "7c9ecf9a7e571f18932944bafba74ae14ffb9d85",
-      "url": "https://github.com/lexe-app/lexe-projects-public/archive/7c9ecf9a7e571f18932944bafba74ae14ffb9d85.tar.gz",
-      "hash": "sha256-KUVNX1XLp1joSttElHU/Xt6xEwmgJqi2kCViQLxPhuY="
+      "revision": "ade1b783069171dc71a15786d20a808eb4af7066",
+      "url": "https://github.com/lexe-app/lexe-projects-public/archive/ade1b783069171dc71a15786d20a808eb4af7066.tar.gz",
+      "hash": "sha256-ErdmVfJQfUFqQeXbcTEx3h+d7T9V8rI7yON4gZCSmAI="
     },
     "nixpkgs": {
       "type": "Channel",
