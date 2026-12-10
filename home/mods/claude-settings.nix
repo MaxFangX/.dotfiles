@@ -11,7 +11,8 @@ let
 in
 {
   options.claude.settings = lib.mkOption {
-    type = lib.types.attrs;
+    # Merges nested keys, so two modules can each set some of `env`.
+    type = lib.types.attrsOf lib.types.anything;
     default = { };
     description = "Keys merged into ~/.claude/settings.json on activation.";
     example = { cleanupPeriodDays = 1095; };
