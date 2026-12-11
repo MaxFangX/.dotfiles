@@ -155,5 +155,11 @@ A worker's checkout is scaffolding, not a deliverable. Once you have
 integrated its commits and reviewed the result, tear it down in this order:
 `archive_agent` on the worker; `archive_workspace` if you registered a
 workspace for it; then `just -g workspace remove <abs-dir>` (jj repos) to
-drop the jj workspace and directory. Workers the user paused stay up until
-the user decides; everything else goes before you report.
+drop the jj workspace and directory. Every one-task worker goes before you
+report, except one the user paused, which stays up until the user decides.
+
+A standing worker is one you keep giving tasks in one area, such as a
+project's server or its docs. It may stay up with no end date, as long as
+you compact it often, and always between two tasks that share little
+context (see "Compacting workers and yourself"). Tear it down when its
+area's work ends.
