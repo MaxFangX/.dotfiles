@@ -1,8 +1,8 @@
 {
-  "version": "0.13.2-2026_12_12",
-  "tag": "maxfangx-v0.13.2-2026_12_12",
+  "version": "0.13.2-2026_12_12-2",
+  "tag": "maxfangx-v0.13.2-2026_12_12-2",
   "app": {
-    "url": "https://github.com/MaxFangX/paseo/releases/download/maxfangx-v0.13.2-2026_12_12/Paseo-maxfangx-v0.13.2-2026_12_12-arm64.zip",
-    "hash": "sha256-WAkLbYb0ExAk6pkhivPsIjxepHIzxlj6nvzKycEQvwc="
+    "url": "https://github.com/MaxFangX/paseo/releases/download/maxfangx-v0.13.2-2026_12_12-2/Paseo-maxfangx-v0.13.2-2026_12_12-2-arm64.zip",
+    "hash": "sha256-89Vj2O9eSR/bbz39+IfDyx0NjYL86zCyf0ummXh5L+E="
   }
 }
