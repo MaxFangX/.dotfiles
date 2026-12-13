@@ -160,6 +160,9 @@ let
     extends = "pi";
     label = "Pi (confidential)";
     description = "Pi on Kimi K3.1 Pro inside a Tinfoil enclave";
+    # The Paseo fork generates names and commit text from this provider's
+    # content only with marked providers (confidential.nix).
+    confidential = true;
     # Paseo resolves a provider's command without the daemon's PATH, so
     # it gets the wrapper's profile path.
     command = [ "${config.home.profileDirectory}/bin/${confidential.name}" ];

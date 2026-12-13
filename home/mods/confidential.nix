@@ -42,7 +42,12 @@
 #  3. Paseo can't expand env vars in provider config, so
 #     confidential-sync.sh writes a `claude-confidential` provider that
 #     extends `claude` with the wrapper as its command and the literal
-#     key in its env, with one model entry per route.
+#     key in its env, with one model entry per route. The provider is
+#     marked `confidential`, as is Pi's (pi-confidential.nix), so the
+#     Paseo fork generates workspace names, commit messages and PR text
+#     from their content only with marked providers. The script's
+#     naming list has Haiku for other content, then DeepSeek on Tinfoil
+#     for theirs.
 #
 # Keys live in ~/env/sensitive.sh as TINFOIL_API_KEY and MAPLE_API_KEY,
 # per machine and never in this repo. Everything here needs the Tinfoil
