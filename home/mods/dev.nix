@@ -54,6 +54,7 @@ in
     ./paseo.nix
     ./confidential.nix
     ./lspmux.nix
+    ./pi-confidential.nix
   ];
 
   home.packages = [
