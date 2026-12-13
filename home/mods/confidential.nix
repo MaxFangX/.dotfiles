@@ -66,6 +66,7 @@ let
 
   envFile = "${config.home.homeDirectory}/env/sensitive.sh";
   secretFn = import ./secret.nix { inherit config; };
+  ramDir = import ./ram-dir.nix { inherit config pkgs; };
   routerPort = 3456;
   stateDir = "${config.home.homeDirectory}/.local/state/claude-confidential";
 
@@ -159,27 +160,6 @@ let
 
   isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
 
-  # Creates `$dir`, a session state dir in RAM that only this user can
-  # reach, and defines `drop` to delete it.
-  mkSessionDir =
-    if isDarwin then ''
-      # RAM disk pages are allocated as written, so the size is only a cap.
-      dev=$(/usr/sbin/diskutil image attach --noMount ram://4G)
-      /sbin/newfs_hfs "$dev" > /dev/null
-      dir=$(mktemp -d "${stateDir}/ram.XXXXXX")
-      /usr/sbin/diskutil mount -mountOptions nobrowse -mountPoint "$dir" \
-        "$dev" > /dev/null
-      drop() {
-        /usr/sbin/diskutil unmountDisk force "$dev"
-        /usr/sbin/diskutil eject "$dev"
-        rmdir "$dir"
-      }
-    '' else ''
-      : "''${XDG_RUNTIME_DIR:?not set, so there is no tmpfs for session state}"
-      dir=$(mktemp -d "$XDG_RUNTIME_DIR/claude-confidential.XXXXXX")
-      drop() { rm -rf "$dir"; }
-    '';
-
   # Claude Code's cache dir, where it writes per-cwd MCP server logs.
   claudeCache =
     if isDarwin then "$HOME/Library/Caches/claude-cli-nodejs"
@@ -188,7 +168,7 @@ let
   # Creates `$dir` in RAM, seeded, for the session's config and temp
   # files, and drops it with the session's MCP logs once claude exits.
   inMemorySession = ''
-    ${mkSessionDir}
+    ${ramDir "claude-confidential"}
     # MCP server logs land outside `$dir`, in files whose lines carry the
     # session ID. The session's IDs name its transcripts and appear in its
     # config and session records.
@@ -201,17 +181,7 @@ let
       [ -n "$ids" ] && grep -rlF "$ids" "${claudeCache}" | xargs rm -f
     }
 
-    # Drop the session's state once claude, which inherits this PID,
-    # exits. Double-forked to leave claude's process tree, which Paseo
-    # kills. A failed step must not stop the rest, so errexit is off.
-    pid=$$
-    ( (
-      set +e
-      trap "" HUP INT TERM
-      while kill -0 "$pid" 2> /dev/null; do sleep 1; done
-      drop_mcp_logs
-      drop
-    ) < /dev/null > /dev/null 2>&1 & )
+    drop_on_exit drop_mcp_logs
 
     install -m 600 ${seedConfig} "$dir/.claude.json"
     install -m 600 ${seedSettings} "$dir/settings.json"
