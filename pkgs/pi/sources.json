@@ -1,0 +1,15 @@
+{
+  "version": "1.10.0",
+  "x86_64-linux": {
+    "url": "https://github.com/earendil-works/pi/releases/download/v1.10.0/pi-linux-x64.tar.gz",
+    "hash": "sha256-nTq2PIj5l0t0UmsgZZL1Cy725YWKUBbRdKAjSyimvYI="
+  },
+  "aarch64-linux": {
+    "url": "https://github.com/earendil-works/pi/releases/download/v1.10.0/pi-linux-arm64.tar.gz",
+    "hash": "sha256-ikgbOhZ/hEKBPiJjsfYCWplICsObHQL4QbRieosqqro="
+  },
+  "aarch64-darwin": {
+    "url": "https://github.com/earendil-works/pi/releases/download/v1.10.0/pi-darwin-arm64.tar.gz",
+    "hash": "sha256-9ismfD9aR7XPLFYPiDtZn1ML4XKeWjO030dp6bMrH48="
+  }
+}

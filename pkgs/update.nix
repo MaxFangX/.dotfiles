@@ -15,7 +15,7 @@ let
     && pkg ? updateScript
   ) {
     inherit (dotfiles) agent-browser antigravity-cli claude-code codex
-      git-hunk goose jj jj-hunk-tool maple-proxy paseo tinfoil-proxy
+      git-hunk goose jj jj-hunk-tool maple-proxy paseo pi tinfoil-proxy
       vgit-nvim wdk-cli;
   };
 

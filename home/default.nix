@@ -15,6 +15,7 @@
   maple-proxy,
   mcp-cli,
   paseo,
+  pi,
   rsync,
   tinfoil-proxy,
   vgit-nvim,
@@ -58,6 +59,7 @@ let
       goose = stubUnsupported goose;
       macctl = stubUnsupported macctl;
       paseo = stubUnsupported paseo;
+      pi = stubUnsupported pi;
       tinfoil-proxy = stubUnsupported tinfoil-proxy;
       wdk-cli = stubUnsupported wdk-cli;
     };

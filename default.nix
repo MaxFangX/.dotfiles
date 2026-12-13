@@ -43,6 +43,7 @@ rec {
   maple-proxy = pkgs.callPackage ./pkgs/maple-proxy {};
   mcp-cli = pkgs.callPackage ./pkgs/mcp-cli {};
   paseo = pkgs.callPackage ./pkgs/paseo {};
+  pi = pkgs.callPackage ./pkgs/pi {};
   rsync = pkgs.callPackage ./pkgs/rsync.nix {};
   tinfoil-proxy = pkgs.callPackage ./pkgs/tinfoil-proxy {};
   vgit-nvim = pkgs.callPackage ./pkgs/vgit-nvim {};
@@ -52,6 +53,6 @@ rec {
   homeConfigs = import ./home {
     inherit hm pkgs sources agent-browser antigravity-cli claude-code
       codex complain git-hunk goose jj jj-hunk-tool macctl maple-proxy
-      mcp-cli paseo rsync tinfoil-proxy vgit-nvim wdk-cli;
+      mcp-cli paseo pi rsync tinfoil-proxy vgit-nvim wdk-cli;
   };
 }
