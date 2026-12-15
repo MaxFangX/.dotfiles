@@ -1,0 +1,66 @@
+--- a/keychain.go
++++ b/keychain.go
+@@ -112,12 +112,18 @@
+ 	return findGenericPassword(ctx, service, account)
+ }
+ 
+-// writeKeychainAccount replaces the contents of the entry filed under a known account,
+-// keeping it open to every program. The -U flag updates the entry in place and -A is what
+-// leaves the access control open.
++// writeKeychainAccount replaces the contents of the entry filed under a known account. The
++// -U flag updates the entry in place. With -A, `security` also rewrites the entry's access
++// control list, which makes macOS ask for the keychain password. So an entry that exists
++// keeps the list it has, and only a new entry gets -A, which leaves it open to every program.
+ func writeKeychainAccount(ctx context.Context, service, account string, contents []byte) error {
+-	cmd := exec.CommandContext(ctx, "security", "add-generic-password",
+-		"-U", "-A", "-s", service, "-a", account, "-w", string(contents))
++	args := []string{"add-generic-password", "-U"}
++	find := exec.CommandContext(ctx, "security", "find-generic-password", "-s", service, "-a", account)
++	if find.Run() != nil {
++		args = append(args, "-A")
++	}
++	args = append(args, "-s", service, "-a", account, "-w", string(contents))
++	cmd := exec.CommandContext(ctx, "security", args...)
+ 	if out, err := cmd.CombinedOutput(); err != nil {
+ 		return fmt.Errorf("cannot update the %q Keychain entry: %w: %s", service, err, out)
+ 	}
+--- a/keychain_test.go
++++ b/keychain_test.go
+@@ -60,7 +60,7 @@
+ //
+ //	find-generic-password -s <service>              prints the attributes
+ //	find-generic-password -s <service> -w           prints the value
+-//	add-generic-password -U -A -s <service> -a <account> -w <value>
++//	add-generic-password -U -s <service> -a <account> -w <value>
+ func runFakeSecurity(store string, args []string) int {
+ 	appendLine(store+".log", strings.Join(args, " "))
+ 	value, err := os.ReadFile(store)
+@@ -234,9 +234,9 @@
+ 	}
+ }
+ 
+-// -U updates the entry in place instead of adding a second one, and -A is what leaves it
+-// open to every program. Losing either flag is what takes the entry away from Claude Code.
+-func TestWriteKeychainUpdatesInPlaceAndStaysOpen(t *testing.T) {
++// -U updates the entry in place instead of adding a second one. -A on an entry that exists
++// would rewrite its access control list, which macOS asks the keychain password for.
++func TestWriteKeychainUpdatesInPlaceAndKeepsAccess(t *testing.T) {
+ 	_, invocations := fakeSecurity(t, "before", true)
+ 
+ 	if err := writeKeychain(t.Context(), testService, []byte("after")); err != nil {
+@@ -251,11 +251,14 @@
+ 	if add == "" {
+ 		t.Fatal("nothing was written")
+ 	}
+-	for _, flag := range []string{"-U", "-A", "-a tester"} {
++	for _, flag := range []string{"-U", "-a tester"} {
+ 		if !strings.Contains(add, flag) {
+ 			t.Errorf("%q is missing from %q", flag, add)
+ 		}
+ 	}
++	if strings.Contains(add, "-A") {
++		t.Errorf("-A would rewrite the access list of an existing entry: %q", add)
++	}
+ }
+ 
+ func TestKeychainWithoutAnEntry(t *testing.T) {

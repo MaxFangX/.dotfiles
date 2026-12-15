@@ -25,6 +25,11 @@ buildGoModule {
     inherit (source) rev hash;
   };
 
+  # Upstream saves a refreshed OAuth token with `security
+  # add-generic-password -U -A`. `-A` rewrites the access list of Claude
+  # Code's keychain entry, so macOS asks for the keychain password.
+  patches = [ ./keep-keychain-access-list.patch ];
+
   env.CGO_ENABLED = 0;
   ldflags = [
     "-s"
