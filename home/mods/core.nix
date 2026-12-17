@@ -23,6 +23,7 @@ let
     "paseo"
     "paseo-handoff"
     "paseo-orchestrate"
+    "product-design"
     "q"
     "rebase-review"
     "skill-sync"
