@@ -70,7 +70,9 @@ if ! take_slot; then
   for ((i = 1; i <= slots; i++)); do
     cat "$lock_dir/$i.holder" >&2 2>/dev/null || true
   done
-  until take_slot; do sleep 2; done
+  # perl, which take_slot already needs, so the wait can't fail on a PATH
+  # that lacks `sleep`.
+  until take_slot; do perl -e 'sleep 2'; done
   echo >&2 "cargo: got build slot $CARGO_AGENT_SLOT"
 fi
 exec "$real" "$@"
