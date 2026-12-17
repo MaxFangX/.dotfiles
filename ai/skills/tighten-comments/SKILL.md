@@ -77,8 +77,8 @@ proves, and what the test checks are all in this tier.
 A fragile invariant is not automatically in this tier. The bar is whether a
 senior engineer would notice it from the code as written; a subscribe call at
 the very top of a function is plainly meant to come before the reads below it.
-Otherwise prefer code that enforces it or a name that states it (see "Execution
-flow"), and comment only when it is too subtle for any of these.
+Otherwise prefer code that enforces it or a name that states it (see "Limits of
+this pass"), and comment only when it is too subtle for any of these.
 
 Derivable but expensive: a proof, a case analysis, a capacity argument.
 Checking a written argument is far cheaper than reconstructing one, so keep it
@@ -335,12 +335,7 @@ pub external_peer: Option<LnPeer>,
 pub fee: Amount,
 ```
 
-## Execution flow
-
-Review the comment changes in the current diff following the Guidelines above.
-For each added or modified comment, first ask whether it should exist at all,
-and only then tighten what remains. Report a concise summary of what changed
-and why.
+## Limits of this pass
 
 This pass changes no behavior and renames only within the diff (see "Reader
 effort"), so the programmer can take it without re-reviewing code. A comment
