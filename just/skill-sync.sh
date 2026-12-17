@@ -44,7 +44,7 @@ case "$PEER" in
       "$HOME/lexe-agent/lexe")
     SKILLS_SUBDIR=.agents/skills
     SHARED=(codex-review jj jj-rebase lexe-way orchestrate q tighten \
-      tighten-code tighten-comments)
+      tighten-code tighten-comments tighten-prose)
     ALLOW_TO=true
     ;;
   paseo)

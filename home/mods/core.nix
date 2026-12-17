@@ -31,6 +31,7 @@ let
     "tighten"
     "tighten-code"
     "tighten-comments"
+    "tighten-prose"
   ];
   sharedSkillFiles = lib.listToAttrs (lib.concatMap (name: [
     {

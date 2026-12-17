@@ -76,13 +76,12 @@ tie-breaker where close cases cluster, as in "When unsure, cut."
 
 ## Writing
 
-Every standards document is held to `/tighten-comments`. It is written for
-code comments, but its principles apply to the document's prose as well, and
-a document about writing is also held to every rule it imposes. A phrase made
-up for the occasion, such as "plain from the code", has no fixed meaning for
-the reader. The register is neither casual, as in "stays" and "goes" for keep
-and cut, nor pedantic. Parallel cases are a list, and a paragraph holding two
-topics is two sections, so the reader can scan.
+Every standards document is held to `/tighten-prose`, and a document about
+writing is also held to every rule it imposes. A phrase made up for the
+occasion, such as "plain from the code", has no fixed meaning for the reader.
+The register is neither casual, as in "stays" and "goes" for keep and cut,
+nor pedantic. Parallel cases are a list, and a paragraph holding two topics
+is two sections, so the reader can scan.
 
 ## Process
 
