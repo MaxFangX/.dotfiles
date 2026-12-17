@@ -285,9 +285,3 @@ Tighten clause by clause, cutting rather than rewording. If the code below or
 another clause makes it obvious that A implies B, state A and cut B. A rewrite
 must keep the meaning. For example, "attempts to cooperatively close" does not
 mean "cooperatively closes", and "a completed sweep" does not mean "a sweep".
-
-## Execution flow
-
-Review the prose that was named. If none was named, review the prose added or
-modified in the current diff. Follow the Guidelines above, and report a
-concise summary of what changed and why.
