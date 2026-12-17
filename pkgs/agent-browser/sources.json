@@ -1,20 +1,20 @@
 {
-  "version": "0.39.4",
-  "srcHash": "sha256-Apa01SDrDupntTWx+yNM/fd8oanrNuE0/Ea7ho0dgM0=",
+  "version": "0.45.1",
+  "srcHash": "sha256-sPJfYU7CjBs7uht/Ss2wLUjhLUXYbyR5STBf1lSZ0K4=",
   "x86_64-linux": {
-    "url": "https://github.com/vercel-labs/agent-browser/releases/download/v0.39.4/agent-browser-linux-musl-x64",
-    "hash": "sha256-NKi+fAYqmRZPwCMi8irF9ChwIGzHtZu0DvBFlYrTcFs="
+    "url": "https://github.com/vercel-labs/agent-browser/releases/download/v0.45.1/agent-browser-linux-musl-x64",
+    "hash": "sha256-NMNeMJKSasCV3DahdymARjodEAEtKpNpm8JThpsBOlU="
   },
   "aarch64-linux": {
-    "url": "https://github.com/vercel-labs/agent-browser/releases/download/v0.39.4/agent-browser-linux-musl-arm64",
-    "hash": "sha256-pTLBO99Axrh1XMUscR9j/QIsnnQD/Oeha4/oSHyIxZU="
+    "url": "https://github.com/vercel-labs/agent-browser/releases/download/v0.45.1/agent-browser-linux-musl-arm64",
+    "hash": "sha256-41V+FFCdzbbL3BjYx0Ch3ZVHDhhdVO5VWuoowhZNjF0="
   },
   "x86_64-darwin": {
-    "url": "https://github.com/vercel-labs/agent-browser/releases/download/v0.39.4/agent-browser-darwin-x64",
-    "hash": "sha256-IVIqjsNAY/opSwySitA9NIXxgh6+IvnaK0e4mWP3Ma8="
+    "url": "https://github.com/vercel-labs/agent-browser/releases/download/v0.45.1/agent-browser-darwin-x64",
+    "hash": "sha256-i+39Ff/IIvFx6oNSctKvsFJEiey/EgTqTVLYyNzxfns="
   },
   "aarch64-darwin": {
-    "url": "https://github.com/vercel-labs/agent-browser/releases/download/v0.39.4/agent-browser-darwin-arm64",
-    "hash": "sha256-AxfONRcpBcd1wls5ORS8JZcBpGSHequXU+yIlvbji/c="
+    "url": "https://github.com/vercel-labs/agent-browser/releases/download/v0.45.1/agent-browser-darwin-arm64",
+    "hash": "sha256-LQZvGNcV736J61vUAmzSombpUyyeHc0H/gGL34cYP8c="
   }
 }
