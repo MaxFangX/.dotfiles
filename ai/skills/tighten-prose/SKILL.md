@@ -14,15 +14,15 @@ Tighten prose for a reader who is competent, who knows the field but not this
 subject, and who has nothing but the text. Every rule below serves one goal,
 which is the least total effort to understand the text.
 
-By default an AI's prose saves the writer effort at the reader's cost. It
-leaves a phrase for the reader to complete, writes a sentence without a verb,
-makes up a term, uses an analogy, states a conclusion and gives the reasons
-after it, and joins clauses with dashes and colons in place of the connective
-that relates them. This skill is biased toward saving the reader's effort.
+By default an AI saves itself effort at the reader's cost. It leaves a phrase
+for the reader to complete, writes a sentence without a verb, makes up a term,
+uses an analogy, states a conclusion and gives the reasons after it, and joins
+clauses with dashes and colons in place of the connective that relates them.
+This skill is biased toward saving the reader's effort.
 
-The sections below were originally written for code comments, so they may
-say "comment" and many of their examples are Rust. However, their rules apply
-to any prose.
+The sections below were originally written for code comments, so they use
+the word "comment" and many of their examples are Rust. However, their rules
+apply to any prose.
 
 ## Guidelines
 
@@ -88,16 +88,18 @@ convention; rarer terms of art like "CSPRNG" are standard by industry
 definition. A made-up term like "tick-granular" is neither, so each reader
 must guess its meaning from the surrounding context, and different readers may
 guess differently. Thus, use standard terms. In practice these are usually the
-simplest words that say the thing: not "renewers" but the tasks that renew,
-not "tick-granular" but only checked once per tick, not "dispatch" but send,
-not "intervening" but in between.
+simplest words for the thing: not "renewers" but the tasks that renew, not
+"tick-granular" but only checked once per tick, not "dispatch" but send, not
+"intervening" but in between.
 
-**Say the thing directly, not through an analogy.** An analogy asks the reader
-to understand a second thing and then map it onto the subject, so it costs more
-than a direct statement. A single word can be an analogy, often one that
-anthropomorphizes a value, as when a cursor "promises" or a side "vouches".
-Analogies are a hallmark of AI writing, so treat each one as a candidate for
-replacement.
+**Say the thing directly, not through an analogy.** An analogy makes the reader
+understand a second thing and then map it onto the subject, so it costs more
+than a direct statement. A single word can be a subtle analogy that
+anthropomorphizes a thing, as when a button "says", a mark "tells" the person
+something, or a cursor "promises". Such a word is often a verb of speech,
+thought or will, and the word is an analogy even in a common phrase. So state
+what the thing literally is or does. Analogies are common in AI writing, so
+treat each one as a candidate for replacement.
 
 **Old comment**:
 ```rust
@@ -118,6 +120,19 @@ With a one-word analogy:
 **Suggested**:
 ```rust
 // Every tx confirmed below the cursor must already be handled.
+```
+
+With analogies in common verbs:
+
+**Old text** (a design guideline):
+```
+Each button should say what the button does. A check mark on every row tells
+the person nothing.
+```
+**Suggested**:
+```
+Each button's label should name what the button does. A check mark on every
+row gives the person no information.
 ```
 
 ### Write comments as forward chains of reasoning
