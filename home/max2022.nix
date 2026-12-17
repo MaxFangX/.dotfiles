@@ -18,6 +18,12 @@
 
   home.packages = [
     wdk-cli # Tether WDK agent wallet; bring-up lives in ~/max2022 (wdk-up)
+
+    # PDF tools for agents. Claude Code's Read tool renders a PDF with
+    # poppler's pdftoppm.
+    pkgs.pandoc
+    pkgs.poppler-utils
+    pkgs.typst
   ];
 
   # Copy .app bundles into ~/Applications/Home Manager Apps instead of
