@@ -73,6 +73,12 @@ GNU sed (and other GNU coreutils) shadow the BSD versions on PATH.
 Use GNU syntax: `sed -i 's/a/b/' file`, never `sed -i '' ...`.
 A stray `''` errors out but still edits the remaining files.
 
+## Complaints
+
+When a tool, doc, permission or workflow fails or wastes your time, file
+it with `complain "<what failed, and the fix if known>"` and carry on.
+The log is swept every week.
+
 ## Commits
 
 Your commits should be styled like so:
