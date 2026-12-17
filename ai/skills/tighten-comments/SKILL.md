@@ -190,25 +190,6 @@ behavior, so narrating it is redundant:
 /// (Re)installs the SGX target so a toolchain upgrade doesn't break the build.
 ```
 
-### Write for the future reader
-
-Comments and docs should be written with the assumption that the future reader
-lacks access to the context of our current chat session. For example, a bug
-fix which was a major achievement for us is completely irrelevant information
-for a future reader who lives in a world in which the bug no longer exists and
-does not pose any threat, but the fixed bug is worth documenting if it could
-plausibly be reintroduced without such a warning. Judge what's worth
-documenting based on the future reader's standards, not our own.
-
-Comments and docs should be written from the vantage point of a future reader,
-for whom our changes are already history. For example, if we are leaving behind
-cruft (such as a redirect from an old URL), documentation should focus on why
-the cruft must continue to be kept, rather than our original justification for
-the change that introduced it (e.g. "/pricing is a better and simpler URL than
-/fees-and-pricing"), unless it is still relevant to the future reader. Such
-justifications belong in commit details or the changelog (see "Write rationale
-in the changelog or commit message"), not in permanent documentation.
-
 ### Label items
 
 A one-line doc comment that says what an item is:
