@@ -55,6 +55,7 @@ in
   imports = [
     ./claude-settings.nix
     ./git.nix
+    ./install-packages.nix # Keeps ~/.nix-profile/bin full during `hms`
     ./jj.nix
   ];
 
