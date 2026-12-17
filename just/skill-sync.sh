@@ -4,6 +4,10 @@
 #
 #   lexe   .agents/skills in the lexe monorepo. Skills written by me, kept in
 #          lockstep both ways.
+#   lexe-projects
+#          .agents/skills in lexe-projects, both ways. Its main checkout
+#          is other agents' working copy, so the peer is a workspace made
+#          for the sync, ~/lexe/worktrees/ai/skill-sync.
 #   paseo  skills/ in the Paseo fork checkout. Upstream content, vendored
 #          one way only: the fork rebases onto upstream, so a dotfiles-side
 #          edit synced back would conflict on every release. Put additions
@@ -28,7 +32,7 @@ usage() {
 Usage:
   skill-sync.sh <peer> diff [skill...]
   skill-sync.sh <peer> sync (from|to) [skill...]
-Peers: lexe, paseo
+Peers: lexe, lexe-projects, paseo
 EOF
   exit 1
 }
@@ -45,6 +49,12 @@ case "$PEER" in
     SKILLS_SUBDIR=.agents/skills
     SHARED=(codex-review jj jj-rebase lexe-way orchestrate product-design q \
       tighten tighten-code tighten-comments tighten-prose)
+    ALLOW_TO=true
+    ;;
+  lexe-projects)
+    ROOTS=("$HOME/lexe/worktrees/ai/skill-sync")
+    SKILLS_SUBDIR=.agents/skills
+    SHARED=(product-design tighten-prose)
     ALLOW_TO=true
     ;;
   paseo)

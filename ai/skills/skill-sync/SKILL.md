@@ -22,6 +22,9 @@ in `just/skill-sync.sh` repeats:
   product-design, q, tighten, tighten-code, tighten-comments, tighten-prose
 - `just/workspace/`, by hand (below)
 
+lexe-projects takes a shorter list, which `SHARED` repeats for that peer:
+product-design, tighten-prose.
+
 Nothing else is synced in either direction, by the script or by hand,
 but for the two max2022 skills at the end. A skill joins the list only
 when I say so, not when it is created.
@@ -31,6 +34,13 @@ is not this list.
 ## Peers
 
 - **lexe** (`~/lexe/org/lexe/.agents/skills`): synced both ways.
+- **lexe-projects** (`.agents/skills`): synced both ways. Other agents park
+  in its main checkout, so the script reads and writes a workspace of its
+  own, `~/lexe/worktrees/ai/skill-sync`, on the bookmark `ai/skill-sync`.
+  If the workspace is gone, make it from the main checkout with
+  `just -g workspace add ~/lexe/worktrees/ai/skill-sync --no-paseo`.
+  Before a sync, rebase the bookmark onto master. Landing on master follows
+  that repo's rules: a claim on its message board, then the push.
 - **paseo** (`~/dev/paseo/skills`, my Paseo fork): synced `from` only, so
   the next sync wipes any dotfiles-side edit. Put agent-facing additions in
   `paseo-orchestrate`, and docs for fork features in a fork commit.
