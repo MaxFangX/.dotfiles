@@ -31,6 +31,17 @@ inclined to keep something reads a rule that permits keeping it as permission,
 so one loosely worded exception can undo the document. Give the bias a
 tie-breaker where close cases cluster, as in "When unsure, cut."
 
+## Principle or rule
+
+A standards document is usually written by an AI agent and read by one, often
+the same model. So write it as rules and reminders for your future self, who
+is as capable as you are and lacks only this session's context. Where a
+principle and its reason are enough for that reader to act well, state them
+and stop. A rule with a test and a threshold is for a case in which a reader
+who has the principle still gets it wrong, as an incident has shown. Thus a
+new document starts as a few principles, and it gains a rule when a failure
+shows that the rule is needed.
+
 ## Stating rules
 
 - State a rule as a test the reader can apply, with its threshold. "A
