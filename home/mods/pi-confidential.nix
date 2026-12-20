@@ -1,13 +1,15 @@
-# Confidential inference for Pi (pi.dev): Kimi K3.1 Pro, served inside
-# Tinfoil's enclaves behind the local attestation-verifying proxy
-# (tinfoil.nix). Pi speaks OpenAI Chat Completions, so it talks to the
-# proxy directly, without the router that Claude Code needs
-# (confidential.nix).
+# Confidential inference for Pi (pi.dev): Kimi K3.1 Pro and DeepSeek
+# V4.1 Flash 1214, served inside Tinfoil's enclaves behind the local
+# attestation-verifying proxy (tinfoil.nix). Pi speaks OpenAI Chat
+# Completions, so it talks to the proxy directly, without the router that
+# Claude Code needs (confidential.nix).
 #
-# Two commands wrap `pi`, which is not in PATH by itself. Each gives Pi
+# Three commands wrap `pi`, which is not in PATH by itself. Each gives Pi
 # its own agent directory in place of ~/.pi/agent, with the proxy as the
 # only provider, and turns off Pi's version check and model catalog
-# fetch, so the proxy is a session's only outbound connection.
+# fetch, so the proxy is a session's only outbound connection. Each also
+# loads pi-permissions.ts, so Pi asks before a tool call that can change
+# something.
 #
 #  - `kimi-confidential` keeps the directory on disk, so its sessions
 #    can be resumed. Pi never deletes a transcript, so each start
@@ -15,8 +17,9 @@
 #    provider `pi-confidential`, with a profile.
 #  - `kimi-incognito` keeps the directory and temp files in RAM, and
 #    drops them when Pi exits.
+#  - `deepseek-incognito` is `kimi-incognito` on DeepSeek.
 #
-# Both need TINFOIL_API_KEY in ~/env/sensitive.sh.
+# All three need TINFOIL_API_KEY in ~/env/sensitive.sh.
 {
   config,
   lib,
@@ -33,9 +36,11 @@ let
 
   provider = "tinfoil";
   model = "kimi-k3-1-pro";
+  # Tinfoil's `deepseek-v4-1-flash` is the older 1017 build.
+  deepseekModel = "deepseek-v4-1-flash-1214";
 
-  # Pi's catalog has this model only on Moonshot's API, so that entry is
-  # repeated here, with Tinfoil's prices in USD per 1M tokens.
+  # Pi's catalog has these models only on their makers' APIs, so the
+  # entries are repeated here, with Tinfoil's prices in USD per 1M tokens.
   models.providers.${provider} = {
     name = "Tinfoil";
     baseUrl = "http://127.0.0.1:3301/v1";
@@ -69,6 +74,36 @@ let
           requiresReasoningContentOnAssistantMessages = true;
         };
       }
+      {
+        id = deepseekModel;
+        name = "DeepSeek V4.1 Flash 1214";
+        reasoning = true;
+        input = [ "text" "image" ];
+        cost = {
+          input = 0.6;
+          output = 1.45;
+          cacheRead = 0.01;
+          cacheWrite = 0;
+        };
+        contextWindow = 1048576;
+        maxTokens = 131072;
+        thinkingLevelMap = {
+          off = "none";
+          minimal = null;
+          low = "low";
+          medium = null;
+          high = "high";
+          xhigh = "xhigh";
+          max = "max";
+        };
+        compat = {
+          supportsStore = false;
+          supportsReasoningEffort = true;
+          maxTokensField = "max_tokens";
+          supportsStrictMode = false;
+          thinkingFormat = "openai";
+        };
+      }
     ];
   };
 
@@ -78,7 +113,10 @@ let
     defaultThinkingLevel = "high";
     # Enclave tokens cost several times commodity hosting and a turn pays
     # for its whole context, so compact at half of the 1M window.
-    compaction.modelOverrides."${provider}/${model}".reserveTokens = 524288;
+    compaction.modelOverrides = lib.genAttrs
+      (map (id: "${provider}/${id}") [ model deepseekModel ])
+      (_: { reserveTokens = 524288; });
+    extensions = [ "${./pi-permissions.ts}" ];
   };
 
   json = name: value: pkgs.writeText name (builtins.toJSON value);
@@ -148,12 +186,18 @@ let
     fi
   '';
 
-  incognito = mkWrapper "kimi-incognito" ''
-    ${ramDir "kimi-incognito"}
+  mkIncognito = name: extraSetup: mkWrapper name ''
+    ${ramDir name}
     drop_on_exit
     agent="$dir/agent"
     install -d -m 700 "$agent" "$dir/tmp"
     export TMPDIR="$dir/tmp"
+    ${extraSetup}
+  '';
+
+  incognito = mkIncognito "kimi-incognito" "";
+  deepseekIncognito = mkIncognito "deepseek-incognito" ''
+    set -- --model ${provider}/${deepseekModel} "$@"
   '';
 
   paseoProvider = {
@@ -217,7 +261,7 @@ in
 {
   imports = [ ./tinfoil.nix ];
 
-  home.packages = [ confidential incognito ];
+  home.packages = [ confidential incognito deepseekIncognito ];
 
   # The provider names the wrapper's profile path, so this runs once the
   # packages are installed.
