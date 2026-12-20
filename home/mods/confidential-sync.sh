@@ -49,6 +49,8 @@ jq --indent 2 --arg tinfoil "$tinfoil_key" --arg wrapper "$WRAPPER" \
     models: [
       { id: "tinfoil,deepseek-v4-1-flash",
         label: "DeepSeek V4.1 Flash (Tinfoil)" },
+      { id: "tinfoil,deepseek-v4-1-flash-1214",
+        label: "DeepSeek V4.1 Flash 1214 (Tinfoil)" },
       { id: "maple,deepseek-v4-1-flash",
         label: "DeepSeek V4.1 Flash (Maple)" },
       { id: $uncensored,

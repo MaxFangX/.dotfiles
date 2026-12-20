@@ -95,7 +95,10 @@ let
         name = "tinfoil";
         api_base_url = "http://127.0.0.1:3301/v1/chat/completions";
         api_key = "$TINFOIL_API_KEY";
-        models = [ "deepseek-v4-1-flash" ];
+        models = [
+          "deepseek-v4-1-flash"
+          "deepseek-v4-1-flash-1214"
+        ];
       }
       {
         name = "maple";
@@ -235,6 +238,8 @@ let
       ANTHROPIC_MODEL="${model}" exec ${lib.getExe wrapper} "$@"
     '';
   }) {
+    # Tinfoil's `deepseek-v4-1-flash` is the 1017 build.
+    deepseek-1214 = "tinfoil,deepseek-v4-1-flash-1214";
     deepseek-maple = "maple,deepseek-v4-1-flash";
     deepseek-uncensored = uncensoredModel;
     deepseek-abliterated = uncensoredModel;
