@@ -47,23 +47,28 @@ context intact. Read the **paseo** skill for the tool reference.
    alone (the worker starts with zero context), and either `cwd: <abs-dir>`
    (jj) or the `workspaceId` from `create_workspace` (git-only).
    Use the briefing template from the **paseo-handoff** skill: task,
-   context, relevant files, acceptance criteria, constraints. Add three
+   context, relevant files, acceptance criteria, constraints. Add four
    standing instructions: wait for every check you start, in the
    foreground or by blocking on the background task, so the turn ends
    only when the work is done (repo rules that say to end a turn before
    CI finishes do not apply to a worker); end that final message with a
-   line starting `DONE:` summarizing what landed; and keep Agent tool use
-   short because those children do not survive a Stop.
-4. Leave `notifyOnFinish` on, but never rely on it alone. Paseo notifies
-   for the turn your prompt started and has missed later turns that a
-   background task woke, so a worker can finish with no notification at
-   all. Whenever a notification arrives without a `DONE:` line, or none
-   has arrived by the time the work should plausibly be done, arm a
-   fallback waker: a one-shot `CronCreate` 20-30 minutes out that reads
-   `get_agent_status` and `get_agent_activity`. An idle worker whose last
-   message carries `DONE:` is finished, notification or not. Never end
-   your own turn with a worker outstanding and no waker armed; say in
-   your status message what is armed and when it fires. Don't busy-poll.
+   line starting `DONE:` summarizing what landed; before then, send the
+   orchestrator any question or news it must see as a message (step 4);
+   and keep Agent tool use short because those children do not survive a
+   Stop.
+4. Leave `notifyOnFinish` on, but never rely on it alone. Paseo reports
+   each turn your prompt starts, however it ends. A later turn that the
+   worker starts on its own, as when a background task wakes it, reaches
+   you only if it errored, was stopped, needs permission, or its last
+   message has a line starting `DONE:`. So a worker that finishes without
+   that line finishes silently. Whenever a notification arrives without a
+   `DONE:` line, or none has arrived by the time the work should plausibly
+   be done, arm a fallback waker: a one-shot `CronCreate` 20-30 minutes
+   out that reads `get_agent_status` and `get_agent_activity`. An idle
+   worker whose last message carries `DONE:` is finished, notification
+   or not. Never end your own turn with a worker outstanding and no waker
+   armed; say in your status message what is armed and when it fires.
+   Don't busy-poll.
 
 ## Compacting workers and yourself
 
@@ -135,8 +140,7 @@ There is no `list_profiles` equivalent. Gotchas the CLI help gets wrong:
   ended a turn to wait on background checks despite the brief. Read
   `get_agent_activity`: a paused worker stopped mid-step; a waiting one
   names the checks it is watching. Treat a paused worker as above. For a
-  waiting one, arm the fallback waker from step 4 and carry on; its real
-  finish may never be announced.
+  waiting one, arm the fallback waker from step 4 and carry on.
 - **needs permission**: `respond_to_permission` when the brief covers the
   request, otherwise surface it to the user.
 - **errored**: read `get_agent_activity`, then send a follow-up or report.
