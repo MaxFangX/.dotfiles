@@ -2,6 +2,10 @@
 # Runs the next cargo on PATH. For agents, which alone have CARGO_AGENT_SLOTS=N
 # (see below), builds first wait for one of N machine-wide slots, so that
 # agents building at once can't exhaust RAM.
+#
+# A build that others wait on, such as one run by the holder of a build lock,
+# can set CARGO_AGENT_PRIORITY=1. While such a build waits, builds without the
+# variable take no slot, so the waiting build gets the next slot that frees.
 set -euo pipefail
 
 # The next cargo on PATH after this one
@@ -65,14 +69,32 @@ take_slot() {
   return 1
 }
 
-if ! take_slot; then
+# A waiting priority build holds a shared lock on this file, so a build
+# without priority takes a slot only if it can lock the file exclusively.
+priority_lock=$lock_dir/priority
+priority=${CARGO_AGENT_PRIORITY:-}
+try_slot() {
+  if [[ -z $priority ]]; then
+    perl -MFcntl=:flock -e 'open(my $f, ">>", $ARGV[0]) or exit 0;
+      flock($f, LOCK_EX | LOCK_NB) or exit 1' "$priority_lock" || return 1
+  fi
+  take_slot
+}
+
+if ! try_slot; then
   echo >&2 "cargo: all $slots agent build slots are taken; waiting for one:"
   for ((i = 1; i <= slots; i++)); do
     cat "$lock_dir/$i.holder" >&2 2>/dev/null || true
   done
+  if [[ -n $priority ]]; then
+    exec 8>>"$priority_lock"
+    perl -MFcntl=:flock -e 'open(my $f, ">&=", 8) or exit; flock($f, LOCK_SH)'
+  fi
   # perl, which take_slot already needs, so the wait can't fail on a PATH
   # that lacks `sleep`.
-  until take_slot; do perl -e 'sleep 2'; done
+  until try_slot; do perl -e 'sleep 2'; done
+  # Release the priority lock, which cargo would otherwise inherit
+  exec 8>&-
   echo >&2 "cargo: got build slot $CARGO_AGENT_SLOT"
 fi
 exec "$real" "$@"
