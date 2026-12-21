@@ -8,6 +8,10 @@
 # variable take no slot, so the waiting build gets the next slot that frees.
 set -euo pipefail
 
+# The braces make bash parse the whole script before running any of it, so an
+# edit to this file can't break a cargo already running it.
+{
+
 # The next cargo on PATH after this one
 self_dir=$(cd "$(dirname "$0")" && pwd -P)
 real=
@@ -98,3 +102,4 @@ if ! try_slot; then
   echo >&2 "cargo: got build slot $CARGO_AGENT_SLOT"
 fi
 exec "$real" "$@"
+}
