@@ -4,9 +4,10 @@
 
 ## Batching and tools
 
-Use parallel `Read` and `Grep` calls instead of single-command `sed -n`,
-`cat`, `grep`, or `rg` calls through `Bash` (a `PreToolUse` hook redirects
-single serial reads).
+Use parallel `Read` calls instead of single-command `sed -n`, `cat`, `head`,
+or `tail` calls through `Bash` (a `PreToolUse` hook redirects single serial
+reads). Where `Grep` is unavailable (such as Opus 5.5), batch independent
+`grep`/`rg` searches in one `Bash` command or parallel `Bash` calls.
 
 ## Delegating work
 

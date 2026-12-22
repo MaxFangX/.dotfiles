@@ -3,6 +3,7 @@
   pkgs,
   sources,
   agent-browser,
+  agent-hooks,
   antigravity-cli,
   claude-code,
   codex,
@@ -50,7 +51,7 @@ let
     inherit pkgs;
     modules = modules ++ machineModule name;
     extraSpecialArgs = {
-      inherit pkgs sources complain git-hunk jj jj-hunk-tool
+      inherit pkgs sources agent-hooks complain git-hunk jj jj-hunk-tool
         maple-proxy mcp-cli rsync vgit-nvim;
       agent-browser = stubUnsupported agent-browser;
       antigravity-cli = stubUnsupported antigravity-cli;

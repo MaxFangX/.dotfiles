@@ -1,7 +1,7 @@
 # Shared config across all machines.
 {
-  config, lib, pkgs, sources, codex, complain, git-hunk, jj, jj-hunk-tool,
-  macctl, vgit-nvim, ...
+  config, lib, pkgs, sources, agent-hooks, codex, complain, git-hunk, jj,
+  jj-hunk-tool, macctl, vgit-nvim, ...
 }:
 let
   # Agent skills in ai/skills/. Some are vendored copies: skills written by me
@@ -73,6 +73,7 @@ in
     pkgs.rustup
     pkgs.visidata # Terminal CSV/TSV viewer (`vd file.tsv`)
     pkgs.zsh
+    agent-hooks
     codex
     complain
     git-hunk
@@ -180,14 +181,16 @@ in
   # Every turn re-reads the whole context, so keeping context under 200K cuts
   # cache-read cost nearly in half.
   claude.settings.autoCompactWindow = 180000;
-  # Redirect pure single-command Bash sed/grep/cat reads to parallel Read/Grep.
+  # Redirect pure single-command Bash sed/cat/head/tail reads to parallel Read.
   claude.settings.hooks.PreToolUse = [
     {
       matcher = "Bash";
       hooks = [
         {
           type = "command";
-          command = ''test -x "$HOME/.dotfiles/bin/claude-bash-read-guard" && "$HOME/.dotfiles/bin/claude-bash-read-guard" || true'';
+          command =
+            "command -v agent-hooks >/dev/null 2>&1"
+            + " && agent-hooks || true";
         }
       ];
     }
