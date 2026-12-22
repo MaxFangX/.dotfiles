@@ -45,6 +45,14 @@ particular circumstances suggest that an alternative approach would be cleaner.
   seems worth optimizing, raise this with the user (me) and get their opinion.
 - Look for style violations.
 
+## Batching and tools
+
+Every turn re-reads your whole context. Batch independent reads and searches
+as parallel tool calls in one turn. Read whole files or relevant sections once
+with `Read`, and search with `Grep`, instead of chaining single-command
+`sed -n`, `cat`, `grep`, or `rg` calls through `Bash`. Chain dependent shell
+steps in one command, and never burn turns on `sleep` or `tail` poll loops.
+
 ## Delegating work
 
 Workers are Paseo agents. When you delegate work that edits files, runs

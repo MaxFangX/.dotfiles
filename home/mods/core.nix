@@ -175,9 +175,23 @@ in
     #   ../../claude/settings.json;
   } // sharedSkillFiles;
 
-  # Auto-compact at 350K tokens on every model with a larger window. Every
-  # turn re-reads the whole context, so bigger contexts burn usage limits.
-  claude.settings.autoCompactWindow = 350000;
+  # Auto-compact at 180K tokens on every model with a larger window (lowered
+  # from 350K after Dec 21 audit showed 58% of Ultra quota spend ran >200K).
+  # Every turn re-reads the whole context, so keeping context under 200K cuts
+  # cache-read cost nearly in half.
+  claude.settings.autoCompactWindow = 180000;
+  # Redirect pure single-command Bash sed/grep/cat reads to parallel Read/Grep.
+  claude.settings.hooks.PreToolUse = [
+    {
+      matcher = "Bash";
+      hooks = [
+        {
+          type = "command";
+          command = ''test -x "$HOME/.dotfiles/bin/claude-bash-read-guard" && "$HOME/.dotfiles/bin/claude-bash-read-guard" || true'';
+        }
+      ];
+    }
+  ];
   # With this plugin, every agent that touches Rust starts its own ~2.5 GB
   # rust-analyzer and keeps it while the agent lives. lspmux.nix, imported
   # by dev.nix, gives agents a shared one instead.
