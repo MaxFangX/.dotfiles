@@ -48,10 +48,11 @@ particular circumstances suggest that an alternative approach would be cleaner.
 ## Batching and tools
 
 Every turn re-reads your whole context. Batch independent reads and searches
-as parallel tool calls in one turn. Read whole files or relevant sections once
-with `Read`, and search with `Grep`, instead of chaining single-command
-`sed -n`, `cat`, `grep`, or `rg` calls through `Bash`. Chain dependent shell
-steps in one command, and never burn turns on `sleep` or `tail` poll loops.
+in one turn—using parallel calls to your harness's file-read and search tools
+when it has them, or one combined shell command when it reads via the shell
+(e.g. Codex). Read whole files or full relevant sections once instead of
+nibbling small slices across turns, chain dependent shell steps in one
+command, and never burn turns on `sleep` or `tail` poll loops.
 
 ## Delegating work
 

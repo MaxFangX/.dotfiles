@@ -2,6 +2,12 @@
 
 # Claude Code instructions
 
+## Batching and tools
+
+Use parallel `Read` and `Grep` calls instead of single-command `sed -n`,
+`cat`, `grep`, or `rg` calls through `Bash` (a `PreToolUse` hook redirects
+single serial reads).
+
 ## Delegating work
 
 Spawn workers with `mcp__paseo__create_agent`. Never use Claude Code's Agent
