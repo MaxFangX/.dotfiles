@@ -48,15 +48,32 @@ Every turn re-reads the session's full context, so turn count and context size
 drive spend.
 
 - **Keep your own context lean.** You (Fable) are the most expensive session
-  in the tree. Delegate builds, test runs, file sweeps (to an Explore subagent
-  or worker), and screenshot checks rather than running them from a 250K+
-  context. Have workers write full reports to a file and return only the path
-  plus a `DONE:` line so notifications do not truncate and you do not re-read
-  long reports on every turn. Self-compact between landing batches (the
-  **paseo-orchestrate** skill has the command).
-- **Worker lifecycle.** Spawn a fresh worker for an unrelated task, or
-  compact an idle worker before reusing it (see **paseo-orchestrate**).
-  Batch follow-ups into one complete message rather than a trickle.
+  in the tree. Keep standing orchestrators on Fable for design, planning, and
+  sharp review, but delegate builds, test runs, file sweeps (to an Explore
+  subagent or worker), and screenshot checks rather than running them from a
+  150K+ context. Have workers write full reports to a file and return only the
+  path plus a `DONE:` line so notifications do not truncate and you do not
+  re-read long reports on every turn. Self-compact around ~120K between
+  landing batches (the **paseo-orchestrate** skill has the command).
+- **Concurrency caps and rebase discipline.** Keep active Claude workers
+  bounded (**3-4 max** on large projects like `lexe.bot`, **2 max** on smaller
+  ones; **<=6** machine-wide) so builds do not form deep queues or thrash the
+  Mac. Never broadcast every `master` move to queued or idle workers: let each
+  worker rebase **once**, right before its final check and landing (unless a
+  shared file actually conflicted).
+- **Worker lifecycle and thinking effort.** Prefer one bounded task per fresh
+  worker (reuse the worktree and warm `CARGO_TARGET_DIR`, archive the old
+  agent) rather than recycling 14-day sessions; if you do reuse a worker,
+  compact it while idle first (see **paseo-orchestrate**). Batch follow-ups
+  into one complete message rather than a trickle. Match thinking effort to
+  the task: reserve `xhigh` for crypto, money/billing, concurrency, security,
+  and state machines; use `high` for standard features, refactors, and
+  plumbing; use `medium` for prose/copy, CSS/layout tweaks, errands, and small
+  doc edits.
+- **Rotate append-only logs.** Keep `STATE.md`, `v1-workers.md`, and
+  `message-board.md` to a rolling ~200-line active head (archiving older
+  entries to dated files) so no agent accidentally greps megabytes of stale
+  history. Keep shared `RULES.md` files under ~150 lines.
 - **Standing efficiency rules in worker briefs.** Without these rules, Opus
   workers spend a third of their context on turns that run one command each.
   Include them in every worker brief or shared `RULES.md`:
