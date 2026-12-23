@@ -96,6 +96,13 @@ must keep:
 It returns at once, and sends you `/compact` with that text once Paseo shows
 you idle. It gives up if your turn has not ended after 30 minutes.
 
+Where the harness shows you no context size, as Codex doesn't, Paseo has the
+input tokens of one of your last requests:
+
+```sh
+paseo inspect "$PASEO_AGENT_ID" --json | jq .LastUsage.InputTokens
+```
+
 When a `/compact` turn ends, Paseo does not mark the agent unread and does
 not notify the agent's parent.
 

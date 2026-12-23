@@ -9,7 +9,12 @@ set -eu
 
 if [ "${1:-}" != --wait ]; then
   : "${PASEO_AGENT_ID:?self-compact.sh: run it from a Paseo agent}"
-  nohup "$0" --wait "$PASEO_AGENT_ID" "${1:-}" </dev/null >/dev/null 2>&1 &
+  # Codex kills a command's process group once the command returns. So the
+  # waiter runs in a session of its own, and this script returns only after
+  # the waiter has left the group.
+  perl -MPOSIX -e 'pipe(R, W); if (fork) { close W; <R>; exit }
+    close R; setsid(); close W; exec @ARGV' \
+    "$0" --wait "$PASEO_AGENT_ID" "${1:-}" </dev/null >/dev/null 2>&1
   exit 0
 fi
 me=$2
