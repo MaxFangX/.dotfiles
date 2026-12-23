@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Write the `claude-confidential` Paseo provider (see confidential.nix)
-# and Paseo's naming list into ~/.paseo/config.json. Runs on
-# home-manager activation. The JSON is merged key by key, so re-running
-# is safe.
+# Home Manager writes the `claude-confidential` provider (confidential.nix)
+# into ~/.paseo/config.json at activation, preserving other settings.
 #
 # Env:
 #   PASEO_BIN         paseo binary, used to reload the daemon if running
@@ -27,18 +25,10 @@ mkdir -p "$paseo_home"
 
 # Paseo passes provider env literally, so the key is written in.
 # `models` replaces the inherited Claude list with the router's routes.
-#
-# The naming list is tried in order. Content of a `confidential`
-# provider skips the entries of unmarked providers (see confidential.nix).
 tmp=$(mktemp)
 jq --indent 2 --arg tinfoil "$tinfoil_key" --arg wrapper "$WRAPPER" \
   --arg uncensored "$UNCENSORED_MODEL" '
-  .agents.metadataGeneration.providers = [
-    { provider: "claude", model: "claude-haiku-5-5" },
-    { provider: "claude-confidential",
-      model: "tinfoil,deepseek-v4-1-flash" }
-  ]
-  | .agents.providers."claude-confidential" = {
+  .agents.providers."claude-confidential" = {
     extends: "claude",
     label: "Claude Code (confidential)",
     description: ("Claude Code on DeepSeek V4.1 Flash inside Tinfoil and "

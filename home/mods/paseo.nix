@@ -17,8 +17,7 @@
 #     and reloaded live when a daemon is up. The daemon owns that file
 #     (the settings UI writes it), so nix can't manage it as a whole;
 #     setting individual paths through the CLI keeps both happy.
-#     Default: inject Paseo's agent tools into agents, so an agent can
-#     spawn and resume Paseo workers instead of Task children.
+#     Defaults inject Paseo's agent tools and use Luna for metadata.
 #
 # Plus one opt-in piece:
 #
@@ -77,7 +76,7 @@ in
     running the fork's `paseo daemon run`'';
 
   options.lexe.paseo.daemonConfig = lib.mkOption {
-    type = lib.types.attrsOf (lib.types.oneOf [ lib.types.bool lib.types.int lib.types.str ]);
+    type = lib.types.attrsOf (pkgs.formats.json { }).type;
     default = { };
     description = ''
       Paseo daemon settings by dotted config path (see `paseo daemon
@@ -96,7 +95,13 @@ in
     # (3) Daemon settings. `config set` saves, then reloads the running
     # daemon when there is one, so this is safe with the daemon up or down.
     {
-      lexe.paseo.daemonConfig."daemon.mcp.injectIntoAgents" = lib.mkDefault true;
+      lexe.paseo.daemonConfig = {
+        "daemon.mcp.injectIntoAgents" = lib.mkDefault true;
+        # The fork skips Luna for confidential content (confidential.nix).
+        "agents.metadataGeneration.providers" = lib.mkDefault [
+          { provider = "codex"; model = "gpt-6-luna"; }
+        ];
+      };
 
       home.activation.paseoDaemonConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] (
         lib.concatStringsSep "\n" (lib.mapAttrsToList (path: value: ''

@@ -45,9 +45,8 @@
 #     key in its env, with one model entry per route. The provider is
 #     marked `confidential`, as is Pi's (pi-confidential.nix), so the
 #     Paseo fork generates workspace names, commit messages and PR text
-#     from their content only with marked providers. The script's
-#     naming list has Haiku for other content, then DeepSeek on Tinfoil
-#     for theirs.
+#     from their content only with marked providers. With the naming
+#     list in paseo.nix, that leaves the source provider's own model.
 #
 # Keys live in ~/env/sensitive.sh as TINFOIL_API_KEY and MAPLE_API_KEY,
 # per machine and never in this repo. Everything here needs the Tinfoil
