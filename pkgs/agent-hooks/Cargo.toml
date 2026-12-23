@@ -2,7 +2,7 @@
 name = "agent-hooks"
 version = "0.1.0"
 edition = "2024"
-description = "Claude Code hooks that batch reads"
+description = "Claude Code and Codex hooks that batch reads"
 license = "MIT"
 
 [dependencies]

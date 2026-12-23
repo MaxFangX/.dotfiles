@@ -186,6 +186,18 @@ in
   # Codex compacts at 90% of the model's window by default, about 245K on
   # gpt-5.6-sol and 450K on gpt-6.1-sol. Compact at 187K instead.
   codex.settings.model_auto_compact_token_limit = 187000;
+  # One padded counter per request, plus a reminder after serial reads.
+  # Tools can finish before PostModelRequest, so mark the batch at start.
+  codex.settings.hooks = lib.genAttrs [
+    "PreModelRequest"
+    "PostModelRequest"
+    "PostToolUse"
+  ] (_: [{
+    hooks = [{
+      type = "command";
+      command = "${lib.getExe agent-hooks} --codex";
+    }];
+  }]);
   # Report the tokens left after each batch of tool results, counting down
   # from a padded budget of 15M rather than to auto-compact. Claude Code
   # turns this on by itself only for models with the capability.

@@ -8,7 +8,7 @@ rustPlatform.buildRustPackage {
   };
   cargoLock.lockFile = ./Cargo.lock;
   meta = {
-    description = "Claude Code hooks that batch reads";
+    description = "Claude Code and Codex hooks that batch reads";
     mainProgram = "agent-hooks";
     license = lib.licenses.mit;
     platforms = lib.platforms.unix;

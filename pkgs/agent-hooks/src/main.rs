@@ -1,10 +1,13 @@
 //! `agent-hooks`: hooks that get coding agents to batch their file reads.
 //!
-//! A Claude Code `PreToolUse` hook for `Bash` blocks single-command file
-//! reads so the agent uses parallel `Read` calls instead.
+//! By default, a Claude Code `PreToolUse` hook for `Bash` that blocks
+//! single-command file reads so the agent uses parallel `Read` calls instead.
+//! With `--codex`, Codex hooks that block nothing: they remind the model to
+//! batch reads and count down its tokens (see [`codex`]).
 //!
-//! Reads hook JSON from stdin and prints a deny decision on stdout when
-//! the command is a lone file read (`sed -n`, `cat`, `head`, `tail`, `nl`).
+//! The Claude Code hook reads hook JSON from stdin and prints a deny decision
+//! on stdout when the command is a lone file read (`sed -n`, `cat`, `head`,
+//! `tail`, `nl`).
 //! Searches (`grep`/`rg`, since Opus 5.5 lacks a `Grep` tool), batched
 //! commands, non-trivial pipelines, edits, log following, and temporary/log
 //! paths are allowed. Any parse or I/O error exits cleanly without output so
@@ -17,12 +20,19 @@ use std::{
 
 use serde::{Deserialize, Serialize};
 
+mod codex;
+
 fn main() {
     let mut input = String::new();
     if io::stdin().lock().read_to_string(&mut input).is_err() {
         return;
     }
-    if let Some(out) = handle_payload(&input) {
+    let output = match std::env::args().nth(1).as_deref() {
+        Some("--codex") => codex::handle(&input),
+        None => handle_payload(&input),
+        _ => None,
+    };
+    if let Some(out) = output {
         let _ = writeln!(io::stdout().lock(), "{out}");
     }
 }
@@ -95,6 +105,13 @@ fn handle_payload(raw: &str) -> Option<String> {
 }
 
 fn is_single_serial_read(raw_cmd: &str) -> bool {
+    matches_read(raw_cmd, |_, _| true)
+}
+
+fn matches_read(
+    raw_cmd: &str,
+    accept: impl FnOnce(&str, &[String]) -> bool,
+) -> bool {
     const EXEMPT_PATHS: &[&str] = &[
         "/tmp/",
         "/private/tmp/",
@@ -158,7 +175,7 @@ fn is_single_serial_read(raw_cmd: &str) -> bool {
         return false;
     }
 
-    match prog.as_str() {
+    let read = match prog.as_str() {
         "sed" => {
             let quiet = args.iter().any(|a| shell::has_short_flag(a, 'n'));
             let in_place = args
@@ -176,7 +193,8 @@ fn is_single_serial_read(raw_cmd: &str) -> bool {
         }
         "cat" | "head" | "nl" => true,
         _ => false,
-    }
+    };
+    read && accept(prog, args)
 }
 
 /// Single-pass quote-aware shell tokenizer for single-line commands.
