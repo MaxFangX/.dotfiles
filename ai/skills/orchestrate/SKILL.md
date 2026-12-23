@@ -76,8 +76,10 @@ drive spend.
   subagent or worker), and screenshot checks rather than running them from a
   150K+ context. Have workers write full reports to a file and return only the
   path plus a `DONE:` line so notifications do not truncate and you do not
-  re-read long reports on every turn. Self-compact around ~120K between
-  landing batches (the **paseo-orchestrate** skill has the command).
+  re-read long reports on every turn.
+  Between batches, self-compact if most of your context is stale or the next
+  batch is likely to hit the automatic compaction limit. Otherwise, keep
+  working. The **paseo-orchestrate** skill has the command.
 - **Rebase discipline.** Never broadcast every `master` move to queued or
   idle workers. Let each worker rebase **once**, right before its final
   check and landing (unless a shared file actually conflicted).
