@@ -1,36 +1,36 @@
 {
-  "version": "0.164.0",
+  "version": "0.180.0",
   "x86_64-linux": {
     "target": "x86_64-unknown-linux-musl",
     "codex": {
-      "url": "https://github.com/openai/codex/releases/download/rust-v0.164.0/codex-x86_64-unknown-linux-musl.zst",
-      "hash": "sha256-vmglt6mhUR0QCT35NxXBtbddG1Q2E/XELnzBFBaI1/U="
+      "url": "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-x86_64-unknown-linux-musl.zst",
+      "hash": "sha256-8jYorqDXovXELnTc2ETLNpT8lQhxpO78rkVvuRiJiS0="
     },
     "codeModeHost": {
-      "url": "https://github.com/openai/codex/releases/download/rust-v0.164.0/codex-code-mode-host-x86_64-unknown-linux-musl.zst",
-      "hash": "sha256-LsGhbR6HJmfAMRxX+nMG4MPskNafGjKEd1eGywoFz4o="
+      "url": "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-code-mode-host-x86_64-unknown-linux-musl.zst",
+      "hash": "sha256-qA9yfuFzjggUZA50e208ELm+zYjZ2x4cW+J8hv83mCs="
     }
   },
   "aarch64-linux": {
     "target": "aarch64-unknown-linux-musl",
     "codex": {
-      "url": "https://github.com/openai/codex/releases/download/rust-v0.164.0/codex-aarch64-unknown-linux-musl.zst",
-      "hash": "sha256-eKQMIwUoPt8BDVSfpigR/elB7ogLVftoj/HThLlsdBI="
+      "url": "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-aarch64-unknown-linux-musl.zst",
+      "hash": "sha256-hqDsDj2/GePowgIAbZ03P5Ab6ktESHJeC9uw9hf7n3Y="
     },
     "codeModeHost": {
-      "url": "https://github.com/openai/codex/releases/download/rust-v0.164.0/codex-code-mode-host-aarch64-unknown-linux-musl.zst",
-      "hash": "sha256-eDHz1AUvF1PqTyk2L2Yf6zrHWHelm3j/vFA0+7A/c3I="
+      "url": "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-code-mode-host-aarch64-unknown-linux-musl.zst",
+      "hash": "sha256-Yaj/W2/NRQwC7RjgHrPhZgOIk9q3yg1hzBbxg1qkRMs="
     }
   },
   "aarch64-darwin": {
     "target": "aarch64-apple-darwin",
     "codex": {
-      "url": "https://github.com/openai/codex/releases/download/rust-v0.164.0/codex-aarch64-apple-darwin.zst",
-      "hash": "sha256-ArqnkidZDcDhRhpejltXVtkwcZizIsd+Yaj104UgNGg="
+      "url": "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-aarch64-apple-darwin.zst",
+      "hash": "sha256-UCxLDSUOEiZejdKyCZLXGX2EZtv0kZZMbpI0FlrQek4="
     },
     "codeModeHost": {
-      "url": "https://github.com/openai/codex/releases/download/rust-v0.164.0/codex-code-mode-host-aarch64-apple-darwin.zst",
-      "hash": "sha256-A5odk465jh/K9MvKFAxxhGj6/uPR75NPvWHQmOZcvk8="
+      "url": "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-code-mode-host-aarch64-apple-darwin.zst",
+      "hash": "sha256-YYjBPsi5cOCezQOK8dTqPDgqkIRZj/eAoYHD+E+1A28="
     }
   }
 }
