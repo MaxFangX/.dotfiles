@@ -181,6 +181,10 @@ in
   # Every turn re-reads the whole context, so keeping context under 200K cuts
   # cache-read cost nearly in half.
   claude.settings.autoCompactWindow = 180000;
+  # Report the tokens left after each batch of tool results, counting down
+  # from a padded budget of 15M rather than to auto-compact. Claude Code
+  # turns this on by itself only for models with the capability.
+  claude.settings.env.CLAUDE_CODE_TOTAL_TOKENS_REMINDER = "padded-countdown";
   # Redirect pure single-command Bash sed/cat/head/tail reads to parallel Read.
   claude.settings.hooks.PreToolUse = [
     {
