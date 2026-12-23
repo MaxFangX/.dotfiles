@@ -13,9 +13,7 @@ core.nix                Base layer. Shell, editor, CLI tools.
     │                   always-on daemon stays opt-in) and
     │                   confidential.nix (Claude Code on
     │                   DeepSeek V4.1 Flash inside Tinfoil and
-    │                   Maple enclaves), and lspmux.nix (one
-    │                   rust-analyzer per directory, shared by
-    │                   Claude Code sessions).
+    │                   Maple enclaves).
     │
     └── dev-lexe.nix    Lexe-specific dev environment.
         │

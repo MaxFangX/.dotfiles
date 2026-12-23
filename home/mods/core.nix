@@ -196,8 +196,8 @@ in
     }
   ];
   # With this plugin, every agent that touches Rust starts its own ~2.5 GB
-  # rust-analyzer and keeps it while the agent lives. lspmux.nix, imported
-  # by dev.nix, gives agents a shared one instead.
+  # rust-analyzer and keeps it while the agent lives. Agents' builds report
+  # the same errors, so leave it off.
   claude.settings.enabledPlugins."rust-analyzer-lsp@claude-plugins-official" =
     false;
 
