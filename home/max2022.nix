@@ -6,6 +6,13 @@
   wdk-cli,
   ...
 }:
+let
+  # Environment of agents' commands, for bin/cargo (see below).
+  agentCargoEnv = {
+    CARGO_BUILD_JOBS = "4";
+    CARGO_AGENT_SLOTS = "2";
+  };
+in
 {
   imports = [
     ./mods/agent-browser.nix # CDP-driven Brave for agent web research
@@ -78,10 +85,8 @@
   # Agents build in parallel, and each cargo otherwise runs a job per core,
   # which on 32 GB pushes the Mac deep into swap. So cap each build at 4
   # jobs, and let at most 2 agent builds run at once (see bin/cargo).
-  claude.settings.env = {
-    CARGO_BUILD_JOBS = "4";
-    CARGO_AGENT_SLOTS = "2";
-  };
+  claude.settings.env = agentCargoEnv;
+  codex.settings.shell_environment_policy.set = agentCargoEnv;
 
   # Agents commit to lexe-projects as the lexe-agent GitHub account, with
   # Max as co-author, as on lexe-dev-hetzner. jj matches the main repo's

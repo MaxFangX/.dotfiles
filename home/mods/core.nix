@@ -54,6 +54,7 @@ in
 {
   imports = [
     ./claude-settings.nix
+    ./codex-settings.nix
     ./git.nix
     ./install-packages.nix # Keeps ~/.nix-profile/bin full during `hms`
     ./jj.nix
@@ -182,6 +183,9 @@ in
   # cache write price, while rereading a longer one is cheap. Sessions read
   # this at startup, so a running one keeps its old limit until reloaded.
   claude.settings.autoCompactWindow = 300000;
+  # Codex compacts at 90% of the model's window by default, about 245K on
+  # gpt-5.6-sol and 450K on gpt-6.1-sol. Compact at 187K instead.
+  codex.settings.model_auto_compact_token_limit = 187000;
   # Report the tokens left after each batch of tool results, counting down
   # from a padded budget of 15M rather than to auto-compact. Claude Code
   # turns this on by itself only for models with the capability.

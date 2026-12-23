@@ -44,10 +44,10 @@ case "$sub" in
   *) exec "$real" "$@" ;;
 esac
 
-# Only agents have CARGO_AGENT_SLOTS: Claude Code puts the `env` of its
-# settings.json (claude.settings.env in max2022.nix) into its sessions, but
-# a human's shells lack it. Without it, or in a cargo nested in one that
-# already holds a slot, cargo runs at once.
+# Only agents have CARGO_AGENT_SLOTS: Claude Code and Codex put it into
+# their sessions' commands (`agentCargoEnv` in max2022.nix), but a human's
+# shells lack it. Without it, or in a cargo nested in one that already
+# holds a slot, cargo runs at once.
 slots=${CARGO_AGENT_SLOTS:-}
 [[ -n $slots && -z ${CARGO_AGENT_SLOT:-} ]] || exec "$real" "$@"
 
