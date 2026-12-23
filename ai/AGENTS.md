@@ -68,6 +68,11 @@ one-shot scheduled wake-up, or a background poll that exits on the
 condition. Notifications get dropped; the waker is what guarantees you come
 back. Say in your status message what is armed and when it fires.
 
+In Codex, a background command's exit starts no turn, so the waker there is
+a Paseo heartbeat with one run: `create_heartbeat` with `maxRuns: 1` and a
+cron expression for the minute it fires, read as UTC unless you pass
+`timezone`.
+
 ## Secrets
 
 API keys and tokens are not in the shell environment. When a command
