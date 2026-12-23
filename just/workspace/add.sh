@@ -4,7 +4,7 @@ set -euo pipefail
 # Create a colocated jj workspace (+ git worktree) at <dir>. Best run from the
 # repo. The jj analog of `worktree add`: all workspaces share one commit graph
 # and op log, and each gets a real `.git` so git tooling still works inside.
-# Usage: just -g workspace add <dir> [--base <rev>] [--no-paseo|--no-agent]
+# Usage: just -g workspace add <dir> [--base <rev>] [--paseo | --no-agent]
 # A relative <dir> that lands inside the repo is reinterpreted as a path under
 # the repo's workspaces dir (see resolve-dir.sh).
 
@@ -13,17 +13,21 @@ source "$(dirname "${BASH_SOURCE[0]}")/resolve-dir.sh"
 dir="$(resolve_workspace_dir "$1")"
 shift
 
-# By default, after creating the workspace, register it as a paseo workspace
-# and start a detached paseo agent inside it. --no-agent skips the agent;
-# --no-paseo skips paseo entirely. --base <rev> bases a new branch on <rev>
-# instead of trunk().
-paseo_run=true
-agent_run=true
+# --paseo registers the workspace and starts an agent. --no-agent
+# registers it alone. --no-paseo overrides both flags.
+# --base <rev> bases a new branch on <rev> instead of trunk().
+register=false
+skip_paseo=false
+agent=true
 base=""
 while [[ $# -gt 0 ]]; do
     case "$1" in
-        --no-paseo) paseo_run=false ;;
-        --no-agent) agent_run=false ;;
+        --paseo) register=true ;;
+        --no-paseo) skip_paseo=true ;;
+        --no-agent)
+            register=true
+            agent=false
+            ;;
         --base)
             if [[ $# -lt 2 ]]; then
                 echo "workspace add: --base requires a revision" >&2
@@ -69,7 +73,7 @@ fi
 name="$(basename "$dir")"
 
 if [[ -d "$dir/.jj" ]]; then
-    echo "workspace add: $dir exists; resuming at paseo registration." >&2
+    echo "workspace add: $dir already exists." >&2
 else
     # Create the colocated workspace. Like `worktree add`, check out an
     # existing bookmark at its tip; otherwise base the workspace on --base if
@@ -129,18 +133,20 @@ fi
 # when that agent is no longer running.
 unset PASEO_AGENT_ID PASEO_WORKSPACE_ID
 ws_id=""
-if [[ "$paseo_run" == true ]]; then
+if [[ "$register" == true && "$skip_paseo" == false ]]; then
     if ! command -v paseo >/dev/null || ! command -v jq >/dev/null; then
         echo "workspace add: paseo or jq not on PATH; skipping paseo." >&2
     else
         main_root="$(dirname "$(git -C "$dir" rev-parse \
             --path-format=absolute --git-common-dir)")"
         project_id="$(paseo project ls --json 2>/dev/null \
-            | jq -r --arg p "$main_root" '.[] | select(.path == $p) | .projectId' \
+            | jq -r --arg p "$main_root" \
+                '.[] | select(.path == $p) | .projectId // empty' \
             | head -n1 || true)"
         if [[ -n "$project_id" ]]; then
             ws_id="$(paseo workspace create --isolation local --path "$dir" \
-                --project "$project_id" --json | jq -r '.workspaceId' || true)"
+                --project "$project_id" --json \
+                | jq -r '.workspaceId // empty' || true)"
         fi
         if [[ -z "$ws_id" ]]; then
             echo "workspace add: couldn't register $dir under the paseo project of" >&2
@@ -157,7 +163,7 @@ fi
 # agent's workspace (PASEO_AGENT_ID, unset above), then PASEO_WORKSPACE_ID,
 # then a fresh workspace *and project* for the cwd. So only ever run with an
 # explicit --workspace, since the fallback is the stray project avoided above.
-if [[ -n "$ws_id" && "$agent_run" == true ]]; then
+if [[ -n "$ws_id" && "$agent" == true ]]; then
     (
         cd "$dir"
         paseo run "/jj coedit" \

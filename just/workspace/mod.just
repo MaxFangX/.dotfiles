@@ -7,7 +7,7 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 set positional-arguments := true
 
-# Create a colocated jj workspace (+ git worktree). Best run from the repo.
+# Create a jj workspace. --paseo starts an agent, --no-agent only registers.
 [no-cd]
 add dir *args:
     @{{ source_directory() }}/add.sh "$@"
