@@ -57,7 +57,7 @@ nix-setup:
 
     # Disable determinate-nixd's automatic GC, which deletes all unrooted store
     # paths every 2 hours when disk usage is high - including the closures of
-    # open `nix develop` shells (e.g. mid-release). GC is manual: `just clean`.
+    # open `nix develop` shells. Run `just clean nix` after closing them.
     if grep -qs '"strategy": "disabled"' /etc/determinate/config.json; then
         echo "auto-GC already disabled"
     elif [[ -e /etc/determinate/config.json ]]; then

@@ -1,11 +1,18 @@
-# Free disk space by deleting data that is regenerated on demand. Each recipe
-# has its own age threshold (see the script header), chosen so that `just
-# clean` with no args is always safe; `days` overrides it (0 = hard clean).
-# `strip-transcript` rewrites the transcripts it is given, so `all` skips it.
+# Keep the first recipe safe to run alongside builds. Only the explicit
+# sections below it may interrupt work or force fresh downloads.
 
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
-# Run every section below; `days` overrides all defaults (0 = hard clean)
+# Remove idle Cargo incremental caches (24h) and transcript backups (3d)
+safe:
+    @{{ source_directory() }}/clean.sh safe
+
+# Show the sizes and paths the default would remove
+preview:
+    @{{ source_directory() }}/clean.sh preview
+
+# Override all age limits with `days` (0 = hard clean).
+# Idle machines only. Stops Gradle and deletes build output and caches
 all days="": (nix days) (build days) caches builder (rust days) (ios days) \
     (transcripts days)
 
@@ -18,7 +25,7 @@ nix days="" keep="":
 build days="":
     @{{ source_directory() }}/clean.sh build {{ days }}
 
-# Delete package-manager, app and build caches, and Brave's leaked clones
+# Stop Gradle and delete package-manager, app and build caches
 caches:
     @{{ source_directory() }}/clean.sh caches
 

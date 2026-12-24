@@ -30,7 +30,8 @@ missing or stale, such as max2022's fseventsd watchdog, run the command it
 names, which uses sudo.
 
 4. Configure Determinate Nix (disables auto-GC, which otherwise deletes open
-   `nix develop` shell envs every 2 hours; GC manually with `just clean`):
+   `nix develop` shell envs every 2 hours). Run `just clean nix` manually
+   after closing those shells.
 
 ```bash
 cd ~/.dotfiles && just nix-setup
@@ -43,6 +44,19 @@ chsh -s $(which zsh)
 ```
 
 Log out and back in for the change to take effect.
+
+### Freeing disk space
+
+Run `just clean preview` in `~/.dotfiles` to see what `just clean` would
+remove. The default skips busy Cargo profiles and clears incremental
+compilation caches untouched for 24 hours. It also removes backups made by
+`just clean strip-transcript` after three days. The next Rust edit may take
+longer to compile.
+
+Save `just clean all` for an idle machine. It stops Gradle daemons, removes
+build output and package caches, prunes toolchains and simulators, and
+runs Nix garbage collection on the host and builder. See `just --list clean`
+for individual sections.
 
 ### Font
 

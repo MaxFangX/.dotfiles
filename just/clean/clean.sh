@@ -3,9 +3,8 @@ set -euo pipefail
 
 # # clean
 #
-# Frees disk space by deleting data that is regenerated on demand. Each
-# section has its own age threshold, chosen so that the defaults are always
-# safe; pass `days` to override (0 = hard clean). `mod.just` composes them.
+# The default (safe) leaves build outputs and shared dependencies in place.
+# The individual sections and `just clean all` are for an idle machine.
 #
 # ## Usage
 #
@@ -13,7 +12,8 @@ set -euo pipefail
 #
 # ## Args
 #
-# section = nix | build | caches | builder | rust | ios | transcripts
+# section = safe | preview | nix | build | caches | builder | rust | ios
+#           | transcripts
 # days    = Age threshold overriding the section default: entries untouched
 #           for longer than this are deleted. Section defaults:
 #             nix          30  Home Manager / profile generations
@@ -34,6 +34,10 @@ keep="${3:-}"
 remove() {
   for path in "$@"; do
     [[ -e $path ]] || continue
+    if [[ $section == preview ]]; then
+      du -sh "$path"
+      continue
+    fi
     echo "rm $path"
     # Some build output (e.g. Flutter.framework in DerivedData) is read-only
     rm -rf "$path" 2>/dev/null || { chmod -R u+w "$path" && rm -rf "$path"; }
@@ -52,6 +56,30 @@ clean_nix() {
     nix-env --profile "$profile" --delete-generations "+$keep"
   done
   nix store gc
+}
+
+build_dirs() {
+  local gomodcache
+  # Prune trees whose matches must not be deleted here:
+  # - Other filesystems, such as the VM disk mounted at ~/OrbStack, whose
+  #   Nix store holds Flutter sources.
+  # - ~/Library, as `ios` handles Xcode output.
+  # - Hidden ~/.* dirs, which hold app state. For example, editor
+  #   extensions keep node_modules next to a package.json.
+  # - The Go module cache, which `caches` clears.
+  gomodcache=$(GOTOOLCHAIN=local go env GOMODCACHE 2>/dev/null || true)
+  find "$HOME" -xdev \
+    \( -path "$HOME/Library" -o -path "$HOME/.*" -o -path "$gomodcache" \
+      -o -name .git -o -name .jj \) -prune \
+    -o -type d \( -name target -o -name node_modules -o -name build \
+      -o -name .dart_tool \) -prune "$@" -print0 2>/dev/null
+}
+
+clean_incremental() {
+  echo "==> Idle Cargo incremental caches older than 24 hours"
+  local script
+  script="$(dirname "$0")/incremental.py"
+  xargs -0 -n 16 python3 -I "$script" "$section" < <(build_dirs -name target)
 }
 
 # Delete build output dirs (identified by marker files) with no entries
@@ -85,21 +113,7 @@ clean_build() {
     [[ -z $(find "$ref" -maxdepth 2 -mtime "-$days" -print -quit \
       2>/dev/null) ]] || continue
     remove "$dir"
-  done < <(
-    # Prune trees whose matches must not be deleted here:
-    # - Other filesystems, such as the VM disk mounted at ~/OrbStack, whose
-    #   Nix store holds Flutter sources.
-    # - ~/Library, as `ios` handles Xcode output.
-    # - Hidden ~/.* dirs, which hold app state. For example, editor
-    #   extensions keep node_modules next to a package.json.
-    # - The Go module cache, which `caches` clears.
-    gomodcache=$(go env GOMODCACHE 2>/dev/null || true)
-    find "$HOME" -xdev \
-      \( -path "$HOME/Library" -o -path "$HOME/.*" -o -path "$gomodcache" \
-        -o -name .git -o -name .jj \) -prune \
-      -o -type d \( -name target -o -name node_modules -o -name build \
-        -o -name .dart_tool \) -prune -print0 2>/dev/null
-  )
+  done < <(build_dirs)
 }
 
 clean_caches() {
@@ -211,6 +225,11 @@ clean_transcripts() {
 avail_before=$(df -k "$HOME" | awk 'NR == 2 { print $4 }')
 
 case "$section" in
+  safe | preview)
+    clean_incremental
+    clean_transcripts
+    [[ $section != preview ]] || exit 0
+    ;;
   nix) clean_nix "$days" "$keep" ;;
   build) clean_build "$days" ;;
   caches) clean_caches ;;
