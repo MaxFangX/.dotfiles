@@ -163,7 +163,7 @@ let
   skills = pkgs.linkFarm "deepseek-confidential-skills" (map (name: {
     inherit name;
     path = "${config.home.homeDirectory}/.claude/skills/${name}";
-  }) [ "agent-browser" ]);
+  }) [ "agent-browser" "agent-center" ]);
 
   isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
 
