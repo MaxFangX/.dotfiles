@@ -4,7 +4,11 @@
 
 Nix + Home Manager dotfiles. Machine configs and shared
 modules live in `home/`. Entry point: `default.nix`
-imports npins and builds `homeConfigs`. Apply with `hms`.
+imports npins and builds `homeConfigs`.
+
+After each commit to this repo, run `hms` and verify the result. Approval
+to fix something here includes that step unless I say otherwise. Push only
+with separate approval.
 
 Other top-level dirs:
 - `nvim/` — Neovim config
