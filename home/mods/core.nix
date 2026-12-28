@@ -156,11 +156,15 @@ in
         # runner = "ftxsgx-runner-cargo"
       '')
     ];
-    # Global instructions: Codex reads AGENTS.md, and Claude Code reads
-    # CLAUDE.md, which imports AGENTS.md.
+    # Global instructions. Claude Code reads CLAUDE.md, which imports
+    # AGENTS.md. Codex reads only AGENTS.md, so its copy includes CODEX.md.
     ".claude/AGENTS.md".source = ../../ai/AGENTS.md;
     ".claude/CLAUDE.md".source = ../../ai/CLAUDE.md;
-    ".codex/AGENTS.md".source = ../../ai/AGENTS.md;
+    ".codex/AGENTS.md".text =
+      lib.concatMapStringsSep "\n" builtins.readFile [
+        ../../ai/AGENTS.md
+        ../../ai/CODEX.md
+      ];
     ".claude/skills/git-hunk/SKILL.md".source =
       "${git-hunk}/share/git-hunk/SKILL.md";
     ".codex/skills/git-hunk/SKILL.md".source =
