@@ -29,8 +29,7 @@ unsure, leave an element plain.
 Consider these questions for each view:
 
 - What did the person open the view for? That element gets the most emphasis
-  and comes first. What they use only sometimes is muted, and what they
-  rarely use can go behind a hover or on a detail page.
+  and comes first, and what they use only sometimes is muted.
 - Would most items get this mark? A mark on most rows of a list gives the person
   no information, so mark the exception and not the common state. For example,
   nearly all of an agent's tool calls succeed, so a finished call gets no green
@@ -44,25 +43,54 @@ Consider these questions for each view:
   nearby, so judge a screenshot with realistic data, such as a full list, and
   not the component's code.
 
+## Amount
+
+By default an AI adds a setting for every choice the code allows and a
+button for every action. People have to look past all those controls on
+every visit. Favor fewer controls and keep useful information visible.
+
+Consider these questions for each view:
+
+- What need have you seen that a good default and the existing controls
+  leave unmet? For example, someone may want to keep a wallet linked for
+  one-off payments and rule out automatic charges. Without a concrete need
+  for a choice, leave the option out.
+- When would the person look for the action? For example, show "Retry"
+  beside a failed message. If the person needs to know about the failure
+  before opening the chat, mark the chat in the list.
+- What does the person do most often here? Keep common actions in view.
+  Less common actions can go in a menu. Even in Settings, put the options
+  people change most often first and tuck rarely changed options deeper
+  in the relevant section.
+- What does the person come to read or copy? A value they rarely change
+  may still be worth showing at a glance.
+- What would be unclear without the help text? For example, "49m" could
+  mean time elapsed or time left, so show "49m left". Offer extra detail
+  in a tooltip on hover or keyboard focus, or behind an info button on
+  touchscreens.
+
 ## Copy
 
 Copy is the text on a screen, such as labels, buttons, messages and help text.
 
-By default an AI takes this text from the names in the code. So the person
-sees terms such as "peer", "sync" or "mempool", and button labels that name
-what the code does and not what the person gets. This section is biased
-toward plain words.
+By default an AI adds text even where the person already knows what to do.
+An AI also borrows terms such as "peer", "sync" or "mempool" from the code.
+This section is biased toward fewer, plainer words.
 
 Consider these questions for each screen:
 
-- If the person reads only the words, in reading order, can they tell what the
-  screen is for and what each control does?
+- If the person hears the text and control names read aloud in order, can
+  they tell what the screen is for and what each control does?
+- What would the person lose if you cut these words? For example, in a chat
+  the person uses every day, the up arrow at the bottom right of the message
+  field already means "Send". Omit the visible label and keep "Send" as the
+  button's accessible name.
 - Would someone reading quickly, under stress and in their second language
   understand each sentence?
 - Is each term the person must learn worth learning? A term they see only once
   is rarely worth learning, so use plain words in place of the term.
-- Does each button's label name what the button does, such as "Send 5,000 sats",
-  and not only "Confirm" or "OK"?
+- When a button needs a label, does the label name the action? For example,
+  "Send 5,000 sats" gives the action and amount. "Confirm" gives neither.
 
 ## State
 
