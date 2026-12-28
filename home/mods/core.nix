@@ -34,6 +34,19 @@ let
     "tighten-comments"
     "tighten-prose"
   ];
+
+  # Keep the shared skill in sync with Lexe. Add Codex guidance at build time.
+  codexOrchestrate =
+    let
+      skill = builtins.readFile ../../ai/skills/orchestrate/SKILL.md;
+      guidance = builtins.readFile ../../ai/codex/orchestrate.md;
+      heading = "## The team";
+      parts = lib.splitString heading skill;
+    in
+    assert builtins.length parts == 2;
+    pkgs.writeTextDir "SKILL.md"
+      (lib.concatStringsSep "${guidance}\n${heading}" parts);
+
   sharedSkillFiles = lib.listToAttrs (lib.concatMap (name: [
     {
       name = ".claude/skills/${name}";
@@ -41,7 +54,9 @@ let
     }
     {
       name = ".codex/skills/${name}";
-      value.source = ../../ai/skills + "/${name}";
+      value.source =
+        if name == "orchestrate" then codexOrchestrate
+        else ../../ai/skills + "/${name}";
     }
   ]) sharedSkillNames);
 
