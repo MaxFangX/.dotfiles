@@ -42,6 +42,29 @@ Rule of thumb: if the mistake Opus would likely make is one you would catch
 reading the diff, delegate. If it would hide in the design, design it
 yourself, then delegate the fill-in with the design fixed in the brief.
 
+## How many workers?
+
+Use as many workers as you can while they remain effective and token-efficient.
+There is no fixed cap per orchestrator.
+
+Shared compute is usually the main limit. Does each worker have the CPU and
+memory it needs for builds and enough disk space for its tasks? Avoid CPU and
+memory thrashing. `CARGO_AGENT_SLOTS` limits concurrent Cargo builds. Keep
+independent work moving even when all build slots are taken.
+
+- **Effective.** Count model requests spent polling queues, retrying leases
+  or resolving rebase conflicts caused by other workers. A long wait for a
+  build or a lease is fine if the worker sleeps through it and can work
+  unhindered when it wakes.
+- **Token-efficient.** Get the most work done for the smallest inference
+  cost. Keep worker contexts small, their KV caches hot and communication
+  brief. Use a smaller team if it could do the same work for fewer API
+  dollars by avoiding coordination overhead or rebase conflicts.
+
+Adjust as other projects and orchestrators come and go. Run a leaner team
+when several orchestrators share the same resources. If you're the only
+orchestrator on a long-horizon task, strive to use all available compute.
+
 ## Inference costs and context
 
 Every turn re-reads the session's full context, so turn count and context size
@@ -55,12 +78,9 @@ drive spend.
   path plus a `DONE:` line so notifications do not truncate and you do not
   re-read long reports on every turn. Self-compact around ~120K between
   landing batches (the **paseo-orchestrate** skill has the command).
-- **Concurrency caps and rebase discipline.** Keep active Claude workers
-  bounded (**3-4 max** on large projects like `lexe.bot`, **2 max** on smaller
-  ones; **<=6** machine-wide) so builds do not form deep queues or thrash the
-  Mac. Never broadcast every `master` move to queued or idle workers: let each
-  worker rebase **once**, right before its final check and landing (unless a
-  shared file actually conflicted).
+- **Rebase discipline.** Never broadcast every `master` move to queued or
+  idle workers. Let each worker rebase **once**, right before its final
+  check and landing (unless a shared file actually conflicted).
 - **Worker lifecycle and thinking effort.** Prefer one bounded task per fresh
   worker (reuse the worktree and warm `CARGO_TARGET_DIR`, archive the old
   agent) rather than recycling 14-day sessions; if you do reuse a worker,
