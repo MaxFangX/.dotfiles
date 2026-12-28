@@ -18,7 +18,8 @@
 #     (the settings UI writes it), so nix can't manage it as a whole;
 #     setting individual paths through the CLI keeps both happy.
 #     Defaults inject Paseo's agent tools, use Luna for metadata, and
-#     add the Codex profiles. Profiles (`agentProfiles`) merge by ID.
+#     add the Codex profiles and the Codex lead compaction plugin.
+#     Profiles (`agentProfiles`) and plugins (`plugins`) merge by ID.
 #
 # Plus one opt-in piece:
 #
@@ -75,6 +76,13 @@ let
         | if $i == null then . + [$p] else .[$i] += $p end)'';
   };
 
+  syncPlugins = syncConfig {
+    name = "plugins";
+    path = "plugins";
+    managed = cfg.plugins;
+    filter = "($old // {}) * $managed";
+  };
+
   crossEnv = pkgs.writeShellScriptBin "cross-env" ''
     # Delegate to the Paseo checkout's real cross-env. Prefer the repo
     # of the current working dir (e.g. a worktree under ~/.paseo) when
@@ -126,7 +134,27 @@ in
     '';
   };
 
+  options.lexe.paseo.plugins = lib.mkOption {
+    type = lib.types.attrsOf (pkgs.formats.json { }).type;
+    default = { };
+    description = ''
+      Plugin registrations to merge by ID on activation. Setting any also
+      turns plugins on. Removing one here leaves it registered in Paseo.
+    '';
+    example = {
+      my-plugin = { source = "directory"; path = "/abs/dir"; enabled = true; };
+    };
+  };
+
   config = lib.mkMerge [
+    (lib.mkIf (cfg.plugins != { }) {
+      lexe.paseo.daemonConfig.pluginsEnabled = lib.mkDefault true;
+      home.activation.paseoPlugins =
+        lib.hm.dag.entryAfter [ "paseoDaemonConfig" ] ''
+          run ${lib.getExe syncPlugins} "${homeDir}/.paseo"
+        '';
+    })
+
     (lib.mkIf (cfg.agentProfiles != [ ]) {
       assertions = [
         {
@@ -195,6 +223,14 @@ in
           notes = "Premium worker, for more complex and difficult tasks.";
         }
       ];
+
+      # Compact interactive Codex agents at 220K tokens. Paseo runs the plugin
+      # from this checkout.
+      lexe.paseo.plugins.codex-lead-compaction = {
+        source = "directory";
+        path = "${homeDir}/.dotfiles/paseo/codex-lead-compaction";
+        enabled = true;
+      };
 
       home.activation.paseoDaemonConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] (
         lib.concatStringsSep "\n" (lib.mapAttrsToList (path: value: ''

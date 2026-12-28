@@ -1,0 +1,13 @@
+{
+  "name": "codex-lead-compaction",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test server/launch.test.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@getpaseo/plugin": "0.21.6",
+    "typescript": "5.9.3"
+  }
+}

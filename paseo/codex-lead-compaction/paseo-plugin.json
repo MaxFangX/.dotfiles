@@ -1,0 +1,6 @@
+{
+  "id": "codex-lead-compaction",
+  "name": "Codex lead compaction",
+  "description": "Request a 220K auto-compaction limit for top-level agents.",
+  "requirements": { "paseo": ">=0.21.6" }
+}
