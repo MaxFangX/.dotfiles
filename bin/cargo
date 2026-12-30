@@ -52,8 +52,7 @@ slots=${CARGO_AGENT_SLOTS:-}
 [[ -n $slots && -z ${CARGO_AGENT_SLOT:-} ]] || exec "$real" "$@"
 
 # Try each slot's lock on fd 9. flock(2) locks belong to the open file, so
-# perl's lock outlives perl and holds for as long as cargo, which inherits
-# fd 9, runs. The OS releases it when the build exits or dies.
+# perl's lock outlives perl and holds until every copy of fd 9 is closed.
 lock_dir=/tmp/cargo-agent-slots
 mkdir -p "$lock_dir"
 take_slot() {
@@ -101,5 +100,12 @@ if ! try_slot; then
   exec 8>&-
   echo >&2 "cargo: got build slot $CARGO_AGENT_SLOT"
 fi
+
+# A child holds the slot until cargo, its parent after the `exec`, is gone.
+# Cargo itself runs without fd 9: anything it starts would inherit the lock,
+# and a browser left behind by a test would keep the slot.
+perl -e 'select(undef, undef, undef, 0.5) while getppid() == $ARGV[0]' $$ \
+  < /dev/null &> /dev/null &
+exec 9>&-
 exec "$real" "$@"
 }
