@@ -9,6 +9,13 @@ set -euo pipefail
 # A relative <dir> that lands inside the repo is reinterpreted as a path under
 # the repo's workspaces dir (see resolve-dir.sh).
 
+for arg in "$@"; do
+    if [[ "$arg" == --help || "$arg" == -h ]]; then
+        echo "Usage: just -g workspace remove <dir> [--force] [--keep-branch]"
+        exit 0
+    fi
+done
+
 source "$(dirname "${BASH_SOURCE[0]}")/resolve-dir.sh"
 
 dir="$(resolve_workspace_dir "$1")"
