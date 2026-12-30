@@ -1,6 +1,12 @@
 ---
 name: paseo-orchestrate
-description: Fan work out to long-running worker agents through Paseo instead of Claude Code's Task tool. Use when delegating work that may outlive one sitting, needs its own jj workspace or git worktree, or must survive the user stopping agents — "spawn Paseo workers", "fan out through Paseo", "run these in the background". The orchestrate skill decides what to delegate; this one is the mechanism.
+description: >-
+  Fan work out to long-running worker agents through Paseo instead of Claude
+  Code's Task tool. Use when delegating work that may outlive one sitting,
+  needs its own jj workspace or git worktree, or must survive the user
+  stopping agents — "spawn Paseo workers", "fan out through Paseo", "run
+  these in the background". The orchestrate skill decides what to delegate;
+  this one is the mechanism.
 ---
 
 # Paseo orchestrate
@@ -8,10 +14,11 @@ description: Fan work out to long-running worker agents through Paseo instead of
 Workers are Paseo agents, created with `create_agent`, not Task agents from
 the Agent tool. A Task child dies for good when the user presses Stop on
 you, even while you are idle waiting on it: Claude Code marks it
-user-stopped and refuses to resume it. A Paseo agent is a full session. It
-survives Stop, archive, app quit, and daemon restart; the user can open it
-as a tab, read it, and steer it; `send_agent_prompt` resumes it with its
-context intact. Read the **paseo** skill for the tool reference.
+user-stopped and refuses to resume it. A Paseo session survives Stop,
+archive, app quit and daemon restart. Running commands can die on restart.
+For long checks, save logs and per-step exit codes in the worker's workspace.
+Keep them and any scratch harness through integration. Read the **paseo**
+skill for the tool reference.
 
 ## Which mechanism
 
@@ -23,10 +30,12 @@ context intact. Read the **paseo** skill for the tool reference.
 
 ## Spawning a worker
 
-1. **Launch config.** Call `list_profiles` and materialize the best profile
-   into `create_agent` as the paseo skill describes. Set `settings.modeId`
-   at creation; a worker without a mode bounces every permission request
-   to you as a notification.
+1. **Launch config.** Call `list_profiles` and follow the **paseo** skill
+   to choose a profile. Combine its provider and model into one
+   `create_agent` field, e.g. `provider: "codex/gpt-5.4"`. Copy its
+   `modeId`, `thinkingOptionId` and `systemPrompt` into `settings` and
+   `options` into `settings.features`. If the model or a required mode
+   is missing, use provider discovery. Omit absent optional settings.
 2. **Workspace.** The worker owns its directory exclusively.
    - jj repo: from the repo, run
      `just -g workspace add <abs-dir> --no-paseo` to create the colocated
@@ -34,41 +43,50 @@ context intact. Read the **paseo** skill for the tool reference.
      the worker runs there through `create_agent`'s `cwd` and stays in
      your workspace, visible only in your subagents track. (`--no-paseo`
      also skips the recipe's own detached agent.) Only if the host rejects
-     `cwd` as an unrecognized key, register it the old way instead:
-     `create_workspace { isolation: "local", path: <abs-dir>, projectId, title }`
-     with your `projectId` from `list_workspaces`, never worktree
-     isolation, which makes a git worktree jj does not know about.
-   - git-only repo: `create_workspace { isolation: "worktree", mode: "branch-off", branchName, baseBranch, title }`;
-     Paseo makes the worktree, so the workspace is unavoidable.
+     `cwd` as an unrecognized key, call `create_workspace` with
+     `isolation: "local"`, `path: <abs-dir>`, `projectId` and `title`.
+     Use your `projectId` from `list_workspaces`.
+     Worktree isolation makes a git worktree jj does not know about.
+   - git-only repo: call `create_workspace` with `isolation: "worktree"`,
+     `mode: "branch-off"`, `branchName`, `baseBranch` and `title`.
    - Any worker workspace you do register sits beside the user's own in
      every Paseo list, so `title` names the parent:
      `<your workspace title>/<task>`, e.g. `09-30-general/description-hash`.
-3. **Brief.** `create_agent` with a `title`, an `initialPrompt` that stands
-   alone (the worker starts with zero context), and either `cwd: <abs-dir>`
-   (jj) or the `workspaceId` from `create_workspace` (git-only).
-   Use the briefing template from the **paseo-handoff** skill: task,
-   context, relevant files, acceptance criteria, constraints. Add four
-   standing instructions: wait for every check you start, in the
-   foreground or by blocking on the background task, so the turn ends
-   only when the work is done (repo rules that say to end a turn before
-   CI finishes do not apply to a worker); end that final message with a
-   line starting `DONE:` summarizing what landed; before then, send the
-   orchestrator any question or news it must see as a message (step 4);
-   and keep Agent tool use short because those children do not survive a
-   Stop.
-4. Leave `notifyOnFinish` on, but never rely on it alone. Paseo reports
-   each turn your prompt starts, however it ends. A later turn that the
-   worker starts on its own, as when a background task wakes it, reaches
-   you only if it errored, was stopped, needs permission, or its last
-   message has a line starting `DONE:`. So a worker that finishes without
-   that line finishes silently. Whenever a notification arrives without a
-   `DONE:` line, or none has arrived by the time the work should plausibly
-   be done, arm a fallback waker: a one-shot `CronCreate` 20-30 minutes
-   out that reads `get_agent_status` and `get_agent_activity`. An idle
-   worker whose last message carries `DONE:` is finished, notification
-   or not. Never end your own turn with a worker outstanding and no waker
-   armed; say in your status message what is armed and when it fires.
-   Don't busy-poll.
+3. **Brief.** Give `create_agent` a `title` of at most 60 characters
+   including any prefix, a self-contained `initialPrompt` and either
+   `cwd: <abs-dir>` (jj) or the registered `workspaceId`. Check for a
+   tool error before reading `agentId`.
+   Use the **paseo-handoff** template for the task, context, relevant
+   files, acceptance criteria and constraints. Include these instructions.
+   - Wait for every check you start, including background jobs and CI,
+     even where repo rules let other agents end a turn early.
+   - End your final message with a line starting `DONE:` summarizing
+     the result.
+   - Send urgent news or questions directly to the orchestrator.
+   - Keep Agent tool use short because those children do not survive Stop.
+4. **Follow-up.** Leave `notifyOnFinish` on for workers. Paseo can
+   suppress interim notices while work remains. Before ending a turn
+   waiting on a worker, ensure a one-shot check is armed 20–30 minutes
+   out and say when it fires. Have it read `get_agent_status` and
+   `get_agent_activity`. An idle worker whose last message carries
+   `DONE:` is finished. Don't busy-poll.
+
+## One-shot checks
+
+Use a one-shot `CronCreate`, or in Codex use `create_heartbeat` with
+`maxRuns: 1` and a five-field cron in UTC unless you pass `timezone`.
+Omit `name` or pick a fresh one each time. Reusing a name on the same
+agent updates an unfinished heartbeat in place. Deleting the old ID
+deletes the update, and a run still finishing can consume the new wake.
+CLI `paseo heartbeat create` always creates another heartbeat.
+
+Check the returned `id` and `nextRunAt`. A busy agent can miss a wake.
+After a daemon restart or interruption, verify the worker's activity
+even if the heartbeat says `completed`. Check for an existing wake before
+rearming. On the fork, use `paseo heartbeat ls --json` in the agent and
+`paseo schedule inspect <id> --json` for its `runs`. Use the exact ID.
+MCP `list_schedules`, `inspect_schedule` and CLI `schedule logs` cover
+only schedules that launch new agents.
 
 ## Compacting workers and yourself
 
@@ -139,17 +157,17 @@ There is no `list_profiles` equivalent. Gotchas the CLI help gets wrong:
 
 - **finished**, last message has a `DONE:` line: review its commits in its
   workspace, then integrate or send fixes with `send_agent_prompt`.
-- **was stopped**: the user paused it. The response is partial. Do not
-  integrate it, re-plan around it, or spawn a replacement. Tell the user
-  it is paused and wait; a later `send_agent_prompt` continues it where
-  it left off.
-- **finished** without a `DONE:` line: either the user paused it, or it
-  ended a turn to wait on background checks despite the brief. Read
-  `get_agent_activity`: a paused worker stopped mid-step; a waiting one
-  names the checks it is watching. Treat a paused worker as above. For a
-  waiting one, arm the fallback waker from step 4 and carry on.
-- **needs permission**: `respond_to_permission` when the brief covers the
-  request, otherwise surface it to the user.
+- **was canceled** or **was stopped** means the response is partial.
+  Treat the worker as paused. Do not integrate it, re-plan around it or
+  spawn a replacement. Tell the user and wait for direction.
+- For **was closed** or **finished** without `DONE:`, read
+  `get_agent_activity` and check saved results. Treat a worker that
+  stopped mid-step as paused. If it is waiting on named checks, arm
+  the fallback waker from step 4 and carry on.
+- If a worker **needs permission**, use `respond_to_permission` only for
+  your descendants and within the brief. Leave a peer's request to its
+  parent. Surface user decisions through Agent Center where the project
+  uses it, otherwise ask the user.
 - **errored**: read `get_agent_activity`, then send a follow-up or report.
 
 ## Pausing and resuming
