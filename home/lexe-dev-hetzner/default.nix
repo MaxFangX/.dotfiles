@@ -16,6 +16,17 @@
   home.homeDirectory = "/home/dev";
   home.stateVersion = "25.05";
 
+  # `ssh host cmd` runs a zsh that is neither a login nor an interactive
+  # shell, so it reads only this file. Give it the PATH of a login shell.
+  home.file.".zshenv".text = ''
+    if [[ ! -o login && ! -o interactive &&
+          ":$PATH:" != *":$HOME/.nix-profile/bin:"* ]]; then
+      export PATH="/nix/var/nix/profiles/default/bin:$PATH"
+      export PATH="$HOME/.nix-profile/bin:$PATH"
+      . "$HOME/.nix-profile/etc/profile.d/hm-session-vars.sh"
+    fi
+  '';
+
   # Run an always-on Paseo daemon (relay on → reachable from the app).
   lexe.paseo.enableService = true;
 
