@@ -17,7 +17,8 @@
 #     and reloaded live when a daemon is up. The daemon owns that file
 #     (the settings UI writes it), so nix can't manage it as a whole;
 #     setting individual paths through the CLI keeps both happy.
-#     Defaults inject Paseo's agent tools and use Luna for metadata.
+#     Defaults inject Paseo's agent tools, use Luna for metadata, and
+#     add the Codex profiles. Profiles (`agentProfiles`) merge by ID.
 #
 # Plus one opt-in piece:
 #
@@ -42,6 +43,37 @@ let
   paseoRepo = "${homeDir}/dev/paseo";
 
   cfg = config.lexe.paseo;
+
+  # Merge managed entries into the value at a config path with a jq filter
+  # from `$old` and `$managed` to the new value. Only write when it differs.
+  # Entries and fields that aren't managed stay as they are in the app.
+  syncConfig = { name, path, managed, filter }: pkgs.writeShellApplication {
+    name = "paseo-sync-${name}";
+    runtimeInputs = [ paseo pkgs.jq ];
+    text = ''
+      home=$1
+      new=$(paseo daemon config get --home "$home" ${path} |
+        jq -c --argjson managed ${
+          lib.escapeShellArg (builtins.toJSON managed)
+        } '
+          .value as $old | ${filter} | select(. != $old)
+        ')
+      if [[ -n "$new" ]]; then
+        paseo daemon config set --home "$home" ${path} "$new" >/dev/null
+      fi
+    '';
+  };
+
+  # Match profiles by ID, and keep the order chosen in Paseo.
+  syncProfiles = syncConfig {
+    name = "profiles";
+    path = "daemon.agentProfiles";
+    managed = cfg.agentProfiles;
+    filter = ''
+      reduce $managed[] as $p ($old // [];
+        (map(.id) | index($p.id)) as $i
+        | if $i == null then . + [$p] else .[$i] += $p end)'';
+  };
 
   crossEnv = pkgs.writeShellScriptBin "cross-env" ''
     # Delegate to the Paseo checkout's real cross-env. Prefer the repo
@@ -85,7 +117,33 @@ in
     example = { "daemon.mcp.injectIntoAgents" = true; };
   };
 
+  options.lexe.paseo.agentProfiles = lib.mkOption {
+    type = lib.types.listOf (lib.types.attrsOf (pkgs.formats.json { }).type);
+    default = [ ];
+    description = ''
+      Named profiles to merge by ID on activation. Set only non-secret
+      fields. Removing a profile here leaves the local copy in Paseo.
+    '';
+  };
+
   config = lib.mkMerge [
+    (lib.mkIf (cfg.agentProfiles != [ ]) {
+      assertions = [
+        {
+          assertion = lib.allUnique (map (p: p.id) cfg.agentProfiles);
+          message = "Paseo profile IDs must be unique.";
+        }
+        {
+          assertion = !(cfg.daemonConfig ? "daemon.agentProfiles");
+          message = "Use lexe.paseo.agentProfiles for Paseo profiles.";
+        }
+      ];
+      home.activation.paseoAgentProfiles =
+        lib.hm.dag.entryAfter [ "paseoDaemonConfig" ] ''
+          run ${lib.getExe syncProfiles} "${homeDir}/.paseo"
+        '';
+    })
+
     # (1) Paseo and (2) the dev shim when a checkout is present.
     {
       home.packages = [ paseo ]
@@ -102,6 +160,41 @@ in
           { provider = "codex"; model = "gpt-6-luna"; }
         ];
       };
+
+      # A host's own module can add more profiles.
+      lexe.paseo.agentProfiles = [
+        {
+          id = "codex-astra-orchestrator";
+          name = "Astra 6.3 xhigh";
+          color = "sky";
+          provider = "codex";
+          model = "gpt-6.3-astra";
+          modeId = "full-access";
+          thinkingOptionId = "xhigh";
+          notes = "Orchestrator.";
+        }
+        {
+          id = "codex-sol-worker";
+          name = "Sol 6.2 xhigh";
+          color = "teal";
+          provider = "codex";
+          model = "gpt-6.2-sol";
+          modeId = "full-access";
+          thinkingOptionId = "xhigh";
+          notes =
+            "Default worker, for most day-to-day, routine and easier tasks.";
+        }
+        {
+          id = "codex-astra-premium-worker";
+          name = "Astra 6.3 high";
+          color = "indigo";
+          provider = "codex";
+          model = "gpt-6.3-astra";
+          modeId = "full-access";
+          thinkingOptionId = "high";
+          notes = "Premium worker, for more complex and difficult tasks.";
+        }
+      ];
 
       home.activation.paseoDaemonConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] (
         lib.concatStringsSep "\n" (lib.mapAttrsToList (path: value: ''
