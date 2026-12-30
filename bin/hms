@@ -6,6 +6,12 @@ set -euo pipefail
 DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
 HM_HOST="${HM_HOST:-$(hostname -s)}"
 
+# Pass --skip-brew first for changes unrelated to the Brewfile.
+if [[ ${1:-} == --skip-brew ]]; then
+    export HMS_SKIP_BREW=1
+    shift
+fi
+
 TMPDIR="$(mktemp -d)"
 trap 'rm -rf "$TMPDIR"' EXIT
 

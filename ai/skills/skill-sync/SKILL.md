@@ -62,8 +62,8 @@ is not this list.
     .agents/skills/<name>
   ```
 
-- Skills deploy through home-manager, so run `hms` after changing
-  `ai/skills/`.
+- Skills deploy through Home Manager. Run `hms --skip-brew` for skill-only
+  changes to avoid unrelated Homebrew upgrades and cleanup.
 
 ## Also mirrored: just/workspace/
 
