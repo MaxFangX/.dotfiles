@@ -76,7 +76,31 @@ take_slot() {
 # without priority takes a slot only if it can lock the file exclusively.
 priority_lock=$lock_dir/priority
 priority=${CARGO_AGENT_PRIORITY:-}
+
+# Waiting builds take slots in order of arrival, those with priority in a line
+# of their own. Each has a ticket, line/<class>-<time>-<pid>, and touches it
+# whenever it tries for a slot. A ticket lapses when its process is gone or
+# hasn't touched it for a minute, as the pid may then be another process's.
+line_dir=$lock_dir/line
+mkdir -p "$line_dir"
+class=${priority:+priority}
+class=${class:-normal}
+ticket=
+# Whether no other build is ahead: of the ticket, or at all without one
+is_next() {
+  perl -e '
+    my ($dir, $class, $ticket) = @ARGV;
+    chdir $dir or exit 0;
+    if ($ticket) { open(my $f, ">", $ticket); utime(undef, undef, $ticket) }
+    for my $other (glob "$class-*") {
+      my ($pid) = $other =~ /-(\d+)$/;
+      my $touched = (stat $other)[9] or next;
+      if (!kill(0, $pid) || time - $touched > 60) { unlink $other; next }
+      exit 1 if !$ticket || $other lt $ticket;
+    }' "$line_dir" "$class" "$ticket"
+}
 try_slot() {
+  is_next || return 1
   if [[ -z $priority ]]; then
     perl -MFcntl=:flock -e 'open(my $f, ">>", $ARGV[0]) or exit 0;
       flock($f, LOCK_EX | LOCK_NB) or exit 1' "$priority_lock" || return 1
@@ -93,9 +117,12 @@ if ! try_slot; then
     exec 8>>"$priority_lock"
     perl -MFcntl=:flock -e 'open(my $f, ">&=", 8) or exit; flock($f, LOCK_SH)'
   fi
+  ticket=$(perl -MTime::HiRes=time -e 'printf "%s-%.6f-%d", $ARGV[0], time,
+    $ARGV[1]' "$class" $$)
   # perl, which take_slot already needs, so the wait can't fail on a PATH
   # that lacks `sleep`.
   until try_slot; do perl -e 'sleep 2'; done
+  rm -f "$line_dir/$ticket"
   # Release the priority lock, which cargo would otherwise inherit
   exec 8>&-
   echo >&2 "cargo: got build slot $CARGO_AGENT_SLOT"
