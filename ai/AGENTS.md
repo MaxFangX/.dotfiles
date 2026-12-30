@@ -83,7 +83,8 @@ needs one, run it as `with-secrets -o NAME[,NAME] <cmd>`;
 
 ## GNU tools on macOS
 
-GNU sed (and other GNU coreutils) shadow the BSD versions on PATH.
+Nix supplies GNU sed and coreutils (df, stat, date). The system find,
+xargs and awk are still BSD. Check `command -v` in a stripped shell.
 Use GNU syntax: `sed -i 's/a/b/' file`, never `sed -i '' ...`.
 A stray `''` errors out but still edits the remaining files.
 

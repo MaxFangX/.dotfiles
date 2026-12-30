@@ -16,3 +16,10 @@ export INFOPATH="/opt/homebrew/share/info:${INFOPATH:-}";
 
 # Added by OrbStack: command-line tools and integration
 source ~/.orbstack/shell/init.zsh 2>/dev/null || :
+
+# Agent commands run in login shells that skip .zshrc. A process started
+# by launchd may also be missing the Nix profile entirely.
+if [[ ! -o interactive ]]; then
+    [[ -d ~/.nix-profile/bin ]] && path+=(~/.nix-profile/bin)
+    source ~/.dotfiles/zsh/lib/path.zsh
+fi
