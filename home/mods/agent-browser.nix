@@ -80,19 +80,21 @@ let
   mcpServer = pkgs.writeShellScript "agent-browser-mcp" ''
     ${lib.optionalString cfg.headless
       "export AGENT_BROWSER_EXECUTABLE_PATH=${chromium}"}
-    export AGENT_BROWSER_SESSION="mcp-$(date +%s)-$$"
+    AGENT_BROWSER_SESSION="mcp-$(date +%s)-$$" || exit 1
+    export AGENT_BROWSER_SESSION
     # Background jobs read /dev/null unless stdin is passed explicitly.
     ${ab} mcp --tools core <&0 &
     server=$!
     trap 'kill "$server" 2>/dev/null' TERM INT HUP
     # A trapped signal interrupts `wait`, so wait again for the server.
     wait "$server"; wait "$server"
-    # A session that never browsed has no daemon, and `close` would start
-    # one just to give it a blank tab, then leave that open. Otherwise also
-    # close the tab if it is still blank; any other page may be a login
-    # left for the human.
+    # Skip unused sessions. In shared Brave, close only a blank tab since
+    # the human may need a login page. A private browser quits on close
+    # and refuses to close its last tab separately.
     if ${ab} session list --json | grep -qF "\"$AGENT_BROWSER_SESSION\""; then
-      [ "$(${ab} get url)" = about:blank ] && ${ab} tab close
+      ${lib.optionalString (!cfg.headless) ''
+        [ "$(${ab} get url)" = about:blank ] && ${ab} tab close
+      ''}
       ${ab} close
     fi >/dev/null 2>&1
   '';

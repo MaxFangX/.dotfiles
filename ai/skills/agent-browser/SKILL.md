@@ -1,112 +1,125 @@
 ---
 name: agent-browser
 description: >-
-  Drive the agent browser for web research, signups, checkout walkthroughs,
-  and testing web apps. On headed hosts it is a shared Brave instance on a
-  local CDP port that works with the screen locked, or a private headless
-  Brave for pages that need no login; on headless hosts each agent gets a
-  private headless Chromium. Use when a task needs a real browser. A
-  session's main agent uses the `agent-browser` MCP server, and subagents
-  use the `agent-browser` CLI with their own named session.
+  Drive a browser for web research, signups, checkout walkthroughs and
+  testing web apps. Use private headless Brave or Chromium for public and
+  local pages. On headed hosts, use shared Brave for logins and human
+  handoffs. The main agent can use the agent-browser MCP server. Each CLI
+  user needs a fresh named session.
 ---
 
 # Agent browser
 
-On a headed host (a Mac or Linux laptop), one Brave instance listens on
-`127.0.0.1:9222`. Its profile is separate from the human's main one, and
-it keeps running while the machine is locked (not asleep). All agents and
-the human share its cookies, so a login made in any tab is available in
-every tab.
+## Choose the browser
 
-Run `agent-brave` before you use this browser. It is idempotent and returns
-once the port answers, launching the browser if needed; a window appearing
-on the human's screen is fine. If it fails, say so and hand it to the
-human. If it warns that the running browser is out of date, tell the human
-rather than restarting it yourself, which would cut off every other agent.
+- **Headed host, public or local page** (including fake servers and docs).
+  Use `agent-browser-headless` even as the main agent. It launches private
+  headless Brave with an empty profile. Driving shared Brave takes keyboard
+  focus away from the human.
+- **Headed host, shared login or human interaction**. Run `agent-brave`
+  first. It starts Brave if needed and waits for CDP on `127.0.0.1:9222`.
+  A window may appear. If startup fails, hand it to the human. Report an
+  outdated browser warning without restarting it and cutting everyone off.
+  Use MCP or `agent-browser`. Both use this Brave even when the screen is
+  locked, provided the machine is awake.
+- **Headless host** (no display). Use MCP or `agent-browser`. Each session
+  launches private headless Chromium. There is no shared browser or
+  `agent-brave`. Report login walls and move account work to a headed host.
 
-On a headless host (a remote dev box, no display), there is no `agent-brave`
-and no shared browser. Instead, both interfaces below launch a private
-headless Chromium per session. That suits testing a web app on that box's
-own localhost, and basic access to other sites such as docs, but falls
-short of most authentication: nothing is shared, so nobody can sign in for
-you. Thus a login wall ends the task with a report, and anything that
-needs the human's accounts is done from a headed host instead.
+Shared Brave has a separate profile from the human's main browser. The human
+and all agents in shared Brave share cookies. Logging out or clearing cookies
+can log everyone out.
 
-## Shared or private
+## Start a session
 
-Driving the shared browser moves the human's keyboard focus to its window
-while they type in another app. So on a headed host, use the shared browser
-only when the page needs one of its logins, or when the human must see the
-tab or act in it. For every other page, such as a local dev server, a fake
-server, or public docs, use a private headless browser:
+**MCP**. The main agent's server already has a session. Leave the session
+argument unset and start with `open`. Its `core` tools cover navigation,
+snapshots, interaction, waits, reads, screenshots, eval and tabs. Large
+screenshots may return only a path. Use a separate CLI session for other
+features such as hover, drag, network inspection and saved state.
 
-```sh
-agent-browser-headless --session <name> open http://localhost:3000
-```
+**CLI**. Subagents and concurrent users each need their own name. Pick it
+once per run and keep the same command and `--session` on every call,
+including cleanup. Use only letters, digits, hyphens and underscores.
+A `mktemp` basename can contain dots. Avoid the default session and
+`session id --scope worktree`, which other agents can share. Never reuse
+an MCP session from the CLI. A CLI version mismatch can restart the
+session's daemon without asking.
 
-`agent-browser-headless` is the CLI below with a different browser, so it
-takes the same commands and flags. It launches a headless Brave for the
-session, with no window and an empty profile. Nothing is signed in there, so
-a page that asks for a login belongs in the shared browser. Run every call
-of the session through it, and finish with `close`, which quits the
-session's browser. The MCP server always drives the shared browser, so the
-main agent uses `agent-browser-headless` for these pages too.
-
-## Two interfaces
-
-Both are Vercel's `agent-browser`, and each session gets its own tab.
-
-**MCP server `agent-browser`**. For the main agent of a session, whose
-server already has its own session, so start with `open`. Screenshots come
-back as images, except very large ones (such as a long full-page capture),
-which return only their path. It runs the `core` tool profile: navigation,
-snapshots, interaction, waits, reads, screenshots, eval, and tabs. For
-anything else (cookies and saved state, network inspection, React tools,
-hover and drag), use the CLI below in a session of your own.
-
-**CLI `agent-browser`**. For subagents, or when several agents must browse
-at once. The global config already picks the browser (`cdp` and `pinTab`
-on headed hosts), so pass only `--session`, on every invocation:
+In Bash or Zsh, run the following in one shell for private Brave. If you
+use separate shells, save the generated name and pass it to each call.
 
 ```sh
-agent-browser --session <name> open https://example.com
-agent-browser --session <name> snapshot -i -c
-agent-browser --session <name> click @e5
-agent-browser --session <name> fill @e7 "text"
-agent-browser --session <name> screenshot /tmp/x.png
-agent-browser --session <name> tab close && agent-browser --session <name> close
+name="check-$$-$RANDOM"
+agent-browser-headless --session "$name" open
+agent-browser-headless --session "$name" set viewport 1280 720 1
+agent-browser-headless --session "$name" open http://localhost:3000
+agent-browser-headless --session "$name" snapshot -i -c
+agent-browser-headless --session "$name" screenshot
+agent-browser-headless --session "$name" close
 ```
 
-`agent-browser skills get core` prints the version-matched usage guide,
-and `--full` adds the command reference. Read it the first time you use
-the CLI in a session. In the shared browser, `close` only disconnects the
-session and never quits the browser.
+For shared Brave or private Chromium use `agent-browser --session "$name"`.
+Start with `open` or `open <url>`. Starting with `tab new` can leave an
+extra blank tab behind.
 
-## Rules
+Read `agent-browser skills get core` on first CLI use. Add `--full` for the
+command reference. Follow the local session and cleanup rules here.
 
-- Pick a session name nobody else would (task slug plus a short random
-  suffix). The usage guide's `session id --scope worktree` recipe returns
-  the same id for every agent in a worktree, so ignore it. Pinning doesn't
-  stop a session from switching tabs, so never `tab <id>` into a tab you
-  did not open.
-- Finish with `tab close` then `close` (CLI) or `tab_close` (MCP), so the
-  browser does not fill with dead tabs. After that, MCP calls fail with
-  `tab_gone` until `tab_new` binds a fresh tab.
-- Keep snapshots small: `-i` (interactive only), `-c`, `-d <depth>`,
-  `--delta`.
-- Login walls, captchas, 2FA: stop, leave the tab open and named in your
-  report, and hand it to the human. On a headed host they sign in from the
-  same window and the session carries on. Never enter the human's own
-  credentials.
-- Dismiss any "save login" prompt from the browser or a password manager's
-  extension. A password you create goes where the skill that sent you to
-  sign up says; if none does, ask the human before you sign up.
-- Logging out or clearing cookies in your tab logs out every agent.
+## Stay on your own tab
 
-## Gotchas
+- The headed host config sets CDP and `pinTab` for shared Brave. Keep the
+  default namespace there so sessions can see each other's pins.
+- In shared Brave, ignore "New tab ... Switch to it" suggestions. A tab
+  can belong to someone else even if the notice follows your click.
+  Pinning still allows explicit switches. Only switch to or close a tab you
+  opened and can identify. Never act on a tab ID from a notice alone.
+- After a tab change, check `get url` and take a fresh snapshot only if
+  the URL is expected. On an unexpected tab, `tab_locked` or a daemon
+  version mismatch, stop and report it. Skip cleanup for the suspect
+  session. Never close another session to release a pin.
+- For `tab_gone` in your own pinned session, bind a fresh tab with
+  `tab new` (MCP `tab_new`) and navigate again. Start the next CLI run with
+  a new name. Old bindings can outlive `close`.
+- If a private page needs a login, stop and use shared Brave on a headed
+  host when authorized. For a login wall, captcha or 2FA there, leave the tab
+  open. Identify it for the human so they can sign in and you can resume.
+  Never enter the human's own credentials. Dismiss save-login prompts.
+  Store any password you create as directed by the signup skill. If it
+  gives no destination, ask before signing up.
 
-- Start a CLI session with `open`, not `tab new`: on a fresh session,
-  `tab new` first binds a blank tab of its own, which `tab close` then
-  leaves behind.
-- If a site hangs on a long-idle tab, Brave's Memory Saver (Settings >
-  System) in this profile is the usual cause.
+## Finish
+
+- **Private browser** (either host, CLI or MCP). Use `close` alone. It
+  quits your browser. `tab close` fails on the last tab.
+- **Shared Brave**. Close your own finished tab with `tab close` (MCP
+  `tab_close`). If the last tab cannot be closed, leave it. On the CLI,
+  still run `close` to disconnect. Shared Brave keeps running.
+
+Never use `close --all`. It can end other agents' sessions.
+
+## CLI gotchas
+
+- `--config` takes a filename. For an empty config, run
+  `printf '{}\n' > browser.json` in a fresh scratch directory and pass
+  `--config ./browser.json` on each call from that directory. This replaces
+  config discovery, including the shared CDP and pin settings.
+  `agent-browser-headless` already supplies its own file.
+- Pass launch arguments as `--args VALUE`, with a space. `--timeout` is
+  command-specific. Don't put it before `open`.
+- After an `open` timeout, check `get url` in your session before retrying.
+  If the expected page loaded, wait for its UI with a selector such as
+  `wait '#form' --state visible`. For a closing overlay use
+  `wait '#picker' --state hidden`. Unrelated animations can run forever.
+- `wait --text` can miss submit input values and `find text` can miss labels
+  split across nodes. Try `wait 'input[type=submit]' --state visible` or
+  scope `snapshot -i -c -s '#form'` to the visible container and click a
+  fresh ref like `click @e5`. Check for hidden duplicates and verify the
+  result of `fill` on prefilled fields. Use `-d <depth>` or `--delta` to
+  limit snapshot size.
+- On Mac, resizing at device pixel ratio 2 can tile the screenshot or clip
+  icons. Set the final viewport before navigation as above. Inspect the
+  pixels, including the edges. If needed, recapture at scale 1 and report
+  the scale used.
+- If a long-idle Brave tab hangs, check for Memory Saver under Settings >
+  System in that profile.
