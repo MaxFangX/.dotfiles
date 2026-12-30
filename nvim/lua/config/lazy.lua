@@ -39,9 +39,9 @@ require("lazy").setup({
   -- Configure any other settings here. See the documentation for more details.
   -- colorscheme that will be used when installing plugins.
   install = { colorscheme = { "gruvbox" } },
-  -- automatically check for plugin updates
+  -- Skip background fetches during headless restores and updates.
   checker = {
-    enabled = true,
+    enabled = not os.getenv("LAZY_QUIET"),
     notify = false,  -- don't show notifications for updates
   },
   -- disable the notification for config changes

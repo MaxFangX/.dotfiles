@@ -40,7 +40,22 @@ function M.restore()
 
     lazy.install({ wait = true, lockfile = true, show = false })
     Lock.lock = seed
-    lazy.restore({ wait = true, show = false })
+
+    -- Restore fetches every selected repository. Leave local directories
+    -- (including read-only Nix plugins) and matching checkouts alone.
+    local Git = require("lazy.manage.git")
+    local stale = {}
+    for name, plugin in pairs(require("lazy.core.config").plugins) do
+      if plugin.url and plugin._.installed and not plugin._.is_local then
+        local pin, head = seed[name], Git.info(plugin.dir)
+        if not pin or not head or pin.commit ~= head.commit then
+          table.insert(stale, plugin)
+        end
+      end
+    end
+    if #stale > 0 then
+      lazy.restore({ wait = true, show = false, plugins = stale })
+    end
   end)
 end
 
