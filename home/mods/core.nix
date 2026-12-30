@@ -188,6 +188,7 @@ in
   codex.settings.model_auto_compact_token_limit = 187000;
   codex.settings.features.memories = true;
   codex.settings.model_reasoning_summary = "auto";
+  codex.settings.tool_output_token_limit = 25000;
   # One padded counter per request, plus a reminder after serial reads.
   # Tools can finish before PostModelRequest, so mark the batch at start.
   codex.settings.hooks = lib.genAttrs [
@@ -200,6 +201,8 @@ in
       command = "${lib.getExe agent-hooks} --codex";
     }];
   }]);
+  claude.settings.tui = "fullscreen";
+  claude.settings.agentPushNotifEnabled = true;
   # Report the tokens left after each batch of tool results, counting down
   # from a padded budget of 15M rather than to auto-compact. Claude Code
   # turns this on by itself only for models with the capability.

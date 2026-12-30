@@ -82,6 +82,9 @@ in
   claude.settings.cleanupPeriodDays = 1095;
   confidential.inMemorySessions = true;
 
+  # Agents reach these services through the servers in ~/max2022/mcp.nix.
+  claude.settings.disableClaudeAiConnectors = true;
+
   # Agents build in parallel, and each cargo otherwise runs a job per core,
   # which on 32 GB pushes the Mac deep into swap. So cap each build at 4
   # jobs, and let at most 2 agent builds run at once (see bin/cargo).
