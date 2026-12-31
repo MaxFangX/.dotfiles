@@ -1,34 +1,43 @@
 ---
 name: mcp-cli
 description: >-
-  Call a tool on an MCP server that this session does not load, from the
-  shell, using the server's existing Claude Code configuration and OAuth
-  credentials. Use when a skill says to reach its server through `mcp-cli`
-  and no `mcp__<server>__*` tool is available.
+  Call an MCP tool from the shell using an existing Claude Code or Codex
+  server configuration. Use for an on-demand server or a shell workflow.
+  Prefer a connected native tool when the current session supports the call.
 ---
 
 # mcp-cli
 
-Some MCP servers are configured for Claude Code but never loaded into a
-session, so that their tool names stay out of every session's context. They
-remain reachable from the shell:
+If your session already has the server's tool, call that tool directly.
+Otherwise, or in a shell workflow, call the server with `mcp-cli`. Choose
+the harness where the server is configured for the intended account. Your
+session's tool restrictions and write permissions apply either way.
 
 ```sh
-echo '{"key": "value"}' | mcp-cli <server> <tool>
+printf '%s\n' '{"key": "value"}' | mcp-cli --harness claude SERVER TOOL
+printf '%s\n' '{"key": "value"}' | mcp-cli --harness codex SERVER TOOL
 ```
 
-- `<server>` is the name in `claude mcp list`; `<tool>` is the bare tool
-  name, without any `mcp__<server>__` prefix.
-- Arguments are one JSON object on stdin; use `< /dev/null` for a tool
-  that takes none.
-- stdout is the tool's payload, often JSON. Write it to a file and `jq` a
-  projection into context rather than reading a large result whole.
-- Exit 1 reports the failure on stderr. `-v` passes the server's own
-  stderr through.
-- It only calls tools. There is no `tools/list`, so take tool names and
-  parameters from the server's skill (`tools.md` beside its SKILL.md),
-  and expect a wrong guess to surface only as the server's validation
-  error.
-- OAuth servers share Claude Code's stored credentials, refreshed in
-  place. A server that has never been signed in to needs one
-  `claude mcp login <server>` first.
+Use `--harness claude` for a server configured in Claude Code, including
+an on-demand server called from Codex. Use `--harness codex` for a server
+configured in Codex. A native Codex connector may have no corresponding
+shell server entry.
+
+Without `--harness`, `mcp-cli` uses the session marker (`CLAUDECODE` or
+`CODEX_THREAD_ID`) when exactly one is set. Otherwise it uses
+`MCP_CLI_DEFAULT_HARNESS` if set. A server missing from the selected
+harness is an error. With no selection, it searches both and requires an
+explicit choice when both define the name.
+
+- `SERVER` is the configured name, as in `claude mcp list` or Codex's
+  `mcp_servers` table. `TOOL` is the bare name without `mcp__<server>__`.
+- Pass one JSON object on stdin. Use `< /dev/null` when the tool takes no
+  arguments.
+- Stdout contains the tool payload. For large results, redirect it to a
+  file and read only the needed fields or passages. Exit 1 reports the
+  error on stderr. `-v` also passes through the server's stderr.
+- `mcp-cli` supports `tools/call`. Get tool names and parameters from
+  the server's skill or tool reference, such as `tools.md`.
+- For OAuth servers, `mcp-cli` uses the selected harness's saved session
+  and may refresh its credentials. If sign-in is required, ask the user
+  to sign in through that harness for the intended account.
