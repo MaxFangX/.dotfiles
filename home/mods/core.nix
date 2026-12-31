@@ -176,11 +176,12 @@ in
     #   ../../claude/settings.json;
   } // sharedSkillFiles;
 
-  # Auto-compact at 180K tokens on every model with a larger window (lowered
-  # from 350K after Dec 21 audit showed 58% of Ultra quota spend ran >200K).
-  # Every turn re-reads the whole context, so keeping context under 200K cuts
-  # cache-read cost nearly in half.
-  claude.settings.autoCompactWindow = 180000;
+  # Auto-compact at 300K tokens on models with a larger window. Claude Code
+  # subtracts a ~33K reserve, so 300K triggers auto-compact around ~267K.
+  # A lower limit costs more: each compaction rewrites the context at the
+  # cache write price, while rereading a longer one is cheap. Sessions read
+  # this at startup, so a running one keeps its old limit until reloaded.
+  claude.settings.autoCompactWindow = 300000;
   # Report the tokens left after each batch of tool results, counting down
   # from a padded budget of 15M rather than to auto-compact. Claude Code
   # turns this on by itself only for models with the capability.
