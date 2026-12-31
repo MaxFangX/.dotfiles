@@ -73,6 +73,10 @@ in
     pkgs.uv # Python package manager
     pkgs.wget
     pkgs.yubikey-manager # ykman CLI
+  ] ++ lib.optionals pkgs.stdenv.isLinux [
+    # macOS ships these.
+    pkgs.file
+    pkgs.sqlite
   ];
 
   home.sessionVariables = {
