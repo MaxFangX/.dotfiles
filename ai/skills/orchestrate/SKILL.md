@@ -140,6 +140,9 @@ against the surrounding system for the gaps and tunnel-vision mistakes
 above. Fix small things yourself, and send large ones back with precise
 instructions rather than re-briefing from scratch.
 
+Archive each finished one-task worker as part of review and integration. See
+"Teardown" in **paseo-orchestrate** for the steps and which workers to keep.
+
 Farm out `/tighten-code` passes, and especially `/tighten-comments` and
 `/lexe-way` passes, to dedicated worker review agents. Those reviewers have
 the workers' weaknesses, so a confident wrong finding is exactly the

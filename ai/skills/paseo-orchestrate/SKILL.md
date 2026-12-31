@@ -174,18 +174,26 @@ There is no `list_profiles` equivalent. Gotchas the CLI help gets wrong:
 
 Stop on a worker ends its current turn only. Its session, workspace, and
 commits persist, and `send_agent_prompt` resumes it. Only its own Agent
-tool children are lost, and it redoes those on resume. If you lose track of
-worker ids after a compaction, `list_agents` filtered by `cwd` recovers
-them.
+tool children are lost, and it redoes those on resume.
 
 ## Teardown
 
-A worker's checkout is scaffolding, not a deliverable. Once you have
-integrated its commits and reviewed the result, tear it down in this order:
-`archive_agent` on the worker; `archive_workspace` if you registered a
-workspace for it; then `just -g workspace remove <abs-dir>` (jj repos) to
-drop the jj workspace and directory. Every one-task worker goes before you
-report, except one the user paused, which stays up until the user decides.
+Once you have reviewed and integrated a one-task worker's commits, tear the
+worker down before you report:
+
+1. Call `archive_agent` and check for `success: true`. Archiving ends the
+   worker's heartbeats.
+2. If you registered a workspace for the worker, call `archive_workspace`.
+3. In a jj repo, run `just -g workspace remove <abs-dir>`.
+
+Keep a worker that is paused, held, still working or due to wake later. If
+unsure, keep the worker. If you lose track of your workers, list the ones not
+yet archived:
+
+```sh
+paseo ls -g --background --json \
+  --label "paseo.parent-agent-id=${PASEO_AGENT_ID:?}" | jq -r '.[].id'
+```
 
 A standing worker is one you keep giving tasks in one area, such as a
 project's server or its docs. It may stay up with no end date, as long as
