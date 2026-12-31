@@ -186,6 +186,8 @@ in
   # Codex compacts at 90% of the model's window by default, about 245K on
   # gpt-5.6-sol and 450K on gpt-6.1-sol. Compact at 187K instead.
   codex.settings.model_auto_compact_token_limit = 187000;
+  codex.settings.features.memories = true;
+  codex.settings.model_reasoning_summary = "auto";
   # One padded counter per request, plus a reminder after serial reads.
   # Tools can finish before PostModelRequest, so mark the batch at start.
   codex.settings.hooks = lib.genAttrs [
