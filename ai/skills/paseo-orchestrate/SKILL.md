@@ -30,8 +30,9 @@ skill for the tool reference.
 
 ## Spawning a worker
 
-1. **Launch config.** Call `list_profiles` and follow the **paseo** skill
-   to choose a profile. Combine its provider and model into one
+1. **Launch config.** Run `agent-limits` to learn which model family to
+   start on. Call `list_profiles` and follow the **paseo** skill to choose
+   that family's profile. Combine its provider and model into one
    `create_agent` field, e.g. `provider: "codex/gpt-5.4"`. Copy its
    `modeId`, `thinkingOptionId` and `systemPrompt` into `settings` and
    `options` into `settings.features`. If the model or a required mode
