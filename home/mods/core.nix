@@ -1,7 +1,7 @@
 # Shared config across all machines.
 {
-  config, lib, pkgs, sources, agent-hooks, codex, complain, git-hunk, jj,
-  jj-hunk-tool, macctl, vgit-nvim, ...
+  config, lib, pkgs, sources, agent-hooks, agent-limits, codex, complain,
+  git-hunk, jj, jj-hunk-tool, macctl, vgit-nvim, ...
 }:
 let
   # Agent skills in ai/skills/. Some are vendored copies: skills written by me
@@ -90,6 +90,7 @@ in
     pkgs.visidata # Terminal CSV/TSV viewer (`vd file.tsv`)
     pkgs.zsh
     agent-hooks
+    agent-limits
     codex
     complain
     git-hunk
