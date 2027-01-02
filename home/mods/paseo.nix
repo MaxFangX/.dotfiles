@@ -308,6 +308,9 @@ in
           ExecStart = toString startScript;
           Restart = "on-failure";
           RestartSec = 5;
+          # Every agent and its builds run in this unit. If the kernel kills
+          # one of them for memory, keep the rest running.
+          OOMPolicy = "continue";
           WorkingDirectory = homeDir;
         };
       };
