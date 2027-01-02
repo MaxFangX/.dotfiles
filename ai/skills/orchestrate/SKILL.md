@@ -15,20 +15,26 @@ no seams where one worker's view stopped.
 
 ## The team
 
-A team has up to three roles. The profiles you spawn workers from say which
+A team has up to four roles. The profiles you spawn workers from say which
 model fills each: with Paseo, `list_profiles` returns them, and a profile's
-notes name its role.
+notes name its role. If several profiles fill one role, follow the user's
+instructions for choosing between them.
 
 - **Orchestrator**: you, the team's most capable model. You hold the whole
   design in view, and you are slow and expensive.
-- **Default worker**: a fast workhorse, for most tasks.
+- **Standard worker**: a fast workhorse, for most tasks.
 - **Premium worker**: a stronger and costlier worker, for a task that is
   hard and still well-specified. A team may have none.
+- **Exceptional worker**: the strongest and costliest worker, only for a
+  challenge that is exceptionally difficult. A team may have none.
+
+Choose a reviewer the same way: standard for most changes, premium for hard
+ones.
 
 A profile fixes its model and thinking effort, so you choose both by
 choosing a profile. Its notes may also say what the model is good or poor
 at, and when to set a different effort. If no profile names a role, treat
-the model you would otherwise spawn as the default worker.
+the model you would otherwise spawn as the standard worker.
 
 Whichever model a worker runs, expect its work to have gaps, design flaws,
 or tunnel-vision mistakes: a local fix that ignores the surrounding system,
@@ -48,7 +54,7 @@ Generally delegate to a premium worker:
 
 If the team has no premium worker, take these yourself.
 
-Delegate to a default worker what is well-specified and checkable by reading
+Delegate to a standard worker what is well-specified and checkable by reading
 the result: CRUD, plumbing and wiring through layers, UI and media work,
 screenshot-driven visual iteration, bulk mechanical edits, research sweeps,
 test scaffolding, review passes.
@@ -104,7 +110,7 @@ drive spend.
   it while idle first (see **paseo-orchestrate**). Batch follow-ups into one
   complete message rather than a trickle. Match the profile to the task: a
   premium worker for security, sharp logic and the writing that matters
-  (see "Who does what"); the default worker for the rest, at the lowest
+  (see "Who does what"); the standard worker for the rest, at the lowest
   effort its notes allow for routine copy, CSS/layout tweaks, errands, and
   small doc edits.
 - **Rotate append-only logs.** Keep `STATE.md`, `v1-workers.md`, and

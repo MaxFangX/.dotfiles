@@ -60,6 +60,19 @@ Workers are Paseo agents. When you delegate work that edits files, runs
 builds, or commits, load the `paseo-orchestrate` skill and spawn each worker
 with Paseo's `create_agent` tool.
 
+Before you start a worker or reviewer, run `agent-limits`. It reads both
+subscriptions' usage and says whether to start on Opus or Astra. Then choose
+that family's profile for the role: standard, premium or exceptional.
+
+- Opus is preferred, but only while Claude's weekly usage is at most 3
+  points ahead of Fable's. Past that, Opus workers would use up too much of
+  the weekly limit that Fable shares.
+- This is only for starting one. Keep using a worker you already have,
+  whatever `agent-limits` says now.
+- If it says neither, start none, and tell me if that blocks you. If it
+  fails, use Astra.
+- If I or a skill name the model, use that one.
+
 ## Waiting on external work
 
 Never end a turn idle while work is pending on something you don't control

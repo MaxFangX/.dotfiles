@@ -25,6 +25,7 @@ rec {
   # Personal packages
   agent-browser = pkgs.callPackage ./pkgs/agent-browser {};
   agent-hooks = pkgs.callPackage ./pkgs/agent-hooks {};
+  agent-limits = pkgs.callPackage ./pkgs/agent-limits {};
   antigravity-cli = pkgs.callPackage ./pkgs/antigravity-cli {};
   # No host installs Buzz, and only Buzz uses `claude-agent-acp` and
   # `codex-acp`, so all three are unused. `just update` skips them.
@@ -52,8 +53,9 @@ rec {
 
   # home-manager configs
   homeConfigs = import ./home {
-    inherit hm pkgs sources agent-browser agent-hooks antigravity-cli
-      claude-code codex complain git-hunk goose jj jj-hunk-tool macctl
-      maple-proxy mcp-cli paseo pi rsync tinfoil-proxy vgit-nvim wdk-cli;
+    inherit hm pkgs sources agent-browser agent-hooks agent-limits
+      antigravity-cli claude-code codex complain git-hunk goose jj
+      jj-hunk-tool macctl maple-proxy mcp-cli paseo pi rsync
+      tinfoil-proxy vgit-nvim wdk-cli;
   };
 }

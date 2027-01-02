@@ -18,7 +18,7 @@
 #     (the settings UI writes it), so nix can't manage it as a whole;
 #     setting individual paths through the CLI keeps both happy.
 #     Defaults inject Paseo's agent tools, use Luna for metadata, and
-#     add the Codex profiles and the Codex lead compaction plugin.
+#     add the worker profiles and the Codex lead compaction plugin.
 #     Profiles (`agentProfiles`) and plugins (`plugins`) merge by ID.
 #
 # Plus one opt-in piece:
@@ -65,13 +65,18 @@ let
     '';
   };
 
-  # Match profiles by ID, and keep the order chosen in Paseo.
+  # Drop retired profiles, then match the rest by ID, keeping the order
+  # chosen in Paseo.
   syncProfiles = syncConfig {
     name = "profiles";
     path = "daemon.agentProfiles";
-    managed = cfg.agentProfiles;
+    managed = {
+      profiles = cfg.agentProfiles;
+      retired = cfg.retiredAgentProfiles;
+    };
     filter = ''
-      reduce $managed[] as $p ($old // [];
+      reduce $managed.profiles[] as $p (
+        $old // [] | map(select(.id | IN($managed.retired[]) | not));
         (map(.id) | index($p.id)) as $i
         | if $i == null then . + [$p] else .[$i] += $p end)'';
   };
@@ -130,8 +135,15 @@ in
     default = [ ];
     description = ''
       Named profiles to merge by ID on activation. Set only non-secret
-      fields. Removing a profile here leaves the local copy in Paseo.
+      fields. Removing a profile here leaves the local copy in Paseo, unless
+      its ID is added to `retiredAgentProfiles`.
     '';
+  };
+
+  options.lexe.paseo.retiredAgentProfiles = lib.mkOption {
+    type = lib.types.listOf lib.types.str;
+    default = [ ];
+    description = "IDs of old profiles to delete from Paseo on activation.";
   };
 
   options.lexe.paseo.plugins = lib.mkOption {
@@ -189,39 +201,69 @@ in
         ];
       };
 
-      # A host's own module can add more profiles.
-      lexe.paseo.agentProfiles = [
-        {
-          id = "codex-astra-orchestrator";
-          name = "Astra 6.3 xhigh";
-          color = "sky";
-          provider = "codex";
-          model = "gpt-6.3-astra";
-          modeId = "full-access";
-          thinkingOptionId = "xhigh";
-          notes = "Orchestrator.";
-        }
-        {
-          id = "codex-sol-worker";
-          name = "Sol 6.2 xhigh";
-          color = "teal";
-          provider = "codex";
-          model = "gpt-6.2-sol";
-          modeId = "full-access";
-          thinkingOptionId = "xhigh";
-          notes =
-            "Default worker, for most day-to-day, routine and easier tasks.";
-        }
-        {
-          id = "codex-astra-premium-worker";
-          name = "Astra 6.3 high";
-          color = "indigo";
-          provider = "codex";
-          model = "gpt-6.3-astra";
-          modeId = "full-access";
-          thinkingOptionId = "high";
-          notes = "Premium worker, for more complex and difficult tasks.";
-        }
+      # Several profiles can fill one role. `agent-limits` says whether a new
+      # worker starts on Opus or Astra (see ai/AGENTS.md). A host's own module
+      # can add more profiles.
+      lexe.paseo.agentProfiles =
+        let
+          opus = {
+            color = "orange";
+            provider = "claude";
+            model = "claude-opus-5-6";
+            modeId = "bypassPermissions";
+          };
+          astra = {
+            provider = "codex";
+            model = "gpt-6.3-astra";
+            modeId = "full-access";
+          };
+        in
+        [
+          (opus // {
+            id = "claude-opus-standard";
+            name = "Opus 5.6 medium";
+            thinkingOptionId = "medium";
+            notes = "Standard worker and standard reviewer, for most tasks. "
+              + "Start one only when `agent-limits` says Opus.";
+          })
+          (opus // {
+            id = "claude-opus-premium";
+            name = "Opus 5.6 high";
+            thinkingOptionId = "high";
+            notes = "Premium worker and premium reviewer, for more complex "
+              + "and difficult tasks. Start one only when `agent-limits` "
+              + "says Opus.";
+          })
+          (opus // {
+            id = "claude-opus-exceptional";
+            name = "Opus 5.6 xhigh";
+            thinkingOptionId = "xhigh";
+            notes = "Exceptional worker, only for exceptionally difficult "
+              + "challenges. Start one only when `agent-limits` says Opus. "
+              + "Otherwise use the premium Astra profile.";
+          })
+          (astra // {
+            id = "codex-astra-standard";
+            name = "Astra 6.3 high";
+            color = "indigo";
+            thinkingOptionId = "high";
+            notes = "Standard worker and standard reviewer, for most tasks, "
+              + "when `agent-limits` says Astra.";
+          })
+          (astra // {
+            id = "codex-astra-premium";
+            name = "Astra 6.3 xhigh";
+            color = "sky";
+            thinkingOptionId = "xhigh";
+            notes = "Premium worker and premium reviewer, for more complex "
+              + "and difficult tasks, when `agent-limits` says Astra. Also "
+              + "the orchestrator on Codex.";
+          })
+        ];
+      lexe.paseo.retiredAgentProfiles = [
+        "codex-astra-orchestrator"
+        "codex-astra-premium-worker"
+        "codex-sol-worker"
       ];
 
       # Compact interactive Codex agents at 220K tokens. Paseo runs the plugin
@@ -266,6 +308,9 @@ in
           ExecStart = toString startScript;
           Restart = "on-failure";
           RestartSec = 5;
+          # Every agent and its builds run in this unit. If the kernel kills
+          # one of them for memory, keep the rest running.
+          OOMPolicy = "continue";
           WorkingDirectory = homeDir;
         };
       };
